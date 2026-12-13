@@ -112,3 +112,12 @@ dialog#detail.side{position:fixed;margin:0;inset-block:var(--map-header-height,1
 .stale-note{margin:12px 0 0;padding:8px 12px;border-inline-start:3px solid #b45309;background:#fff7ed;font-size:13px;color:#7c2d12}
 .design-link{margin:10px 0 14px}.design-link a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:6px;background:var(--ink,#152029);color:#fff;font-weight:600;text-decoration:none}
 #detail .design-link a,#detail .design-link a:visited{color:#fff}#detail .design-link a:hover,#detail .design-link a:focus-visible{background:#0b3a8f;color:#fff}
+
+/* No map: preserve the status and remove the blank map panel. */
+.map-layout.map-failed{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+.map-failed #sidebar{grid-row:2}
+.map-failed .map-area{grid-row:1;min-height:0;height:auto;order:1;background:transparent}
+.map-failed #map,.map-failed .map-note{display:none}
+.map-failed #map-status{position:static;margin:8px 16px;padding:8px 12px}
+.map-failed.list-view .map-area{display:block}
+@media(max-width:700px){.map-failed #list{max-height:none}}

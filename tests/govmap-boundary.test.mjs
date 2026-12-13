@@ -31,7 +31,7 @@ test('old layer URLs cannot fetch mirrors; both languages link to the original m
     assert.equal(readState('?layer='+layer).layer,'projects');
     await assert.rejects(loadDataset(layer,()=>assert.fail('fetch must not run')),/link-only/);
   }
-  const potential=JSON.parse(read('potential.json'));
+  const {data:potential}=await loadDataset('potential',async()=>({ok:true,json:async()=>JSON.parse(read('potential.json'))}));
   for(const lang of ['en','he']){
     assert.match(govMapLink(lang),/https:\/\/www\.govmap\.gov\.il/);
     const html=nationalHTML(potential,lang);

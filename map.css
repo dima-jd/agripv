@@ -121,3 +121,15 @@ dialog#detail.side{position:fixed;margin:0;inset-block:var(--map-header-height,1
 .map-failed #map-status{position:static;margin:8px 16px;padding:8px 12px}
 .map-failed.list-view .map-area{display:block}
 @media(max-width:700px){.map-failed #list{max-height:none}}
+
+.coverage{margin:1rem 0 1.5rem}
+.coverage-scroll{max-width:100%;overflow:auto;border:1px solid var(--line,#d8e0e6);border-radius:6px}
+.coverage table{border-collapse:collapse;width:100%;font-size:.82rem;min-width:470px}
+.coverage th,.coverage td{text-align:start;padding:.45rem .55rem;border-bottom:1px solid var(--line,#d8e0e6)}
+.coverage thead th{vertical-align:bottom}
+.coverage tr:last-child td,.coverage tbody tr:last-child th{border-bottom:0}
+.coverage-inset{margin:.75rem 0;padding:.7rem .85rem;border:1px solid var(--line,#d8e0e6);border-radius:6px}
+.coverage-inset h4{margin-top:0}
+.coverage-inset dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.5rem 0}
+.coverage-inset dt{font-size:.82rem}
+.coverage-inset dd{margin:0;font-weight:600}

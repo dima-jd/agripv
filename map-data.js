@@ -21,7 +21,7 @@ const canExportRecord = record => Boolean(record && localEvidenceLayers.has(reco
 export const layerNames = ['projects','plans','pvplans','storage','candidates'];
 /** Planning Administration layers that share the AGRO record format. */
 export const planLayers = {plans:{prefix:'plan-',dataset:['AGRO','AGRO']},pvplans:{prefix:'pv-plan-',dataset:['PV','PV']},storage:{prefix:'storage-plan-',dataset:['energy storage','אגירת אנרגיה']}};
-export const districtLabels = {north:['Northern','צפון'],south:['Southern','דרום'],haifa:['Haifa','חיפה'],jerusalem:['Jerusalem','ירושלים'],central:['Central','מרכז'],telaviv:['Tel Aviv','תל אביב']};
+export const districtLabels = {north:['Northern','צפון'],south:['Southern','דרום'],haifa:['Haifa','חיפה'],golan:['Golan Heights','רמת הגולן'],jerusalem:['Jerusalem','ירושלים'],central:['Central','מרכז'],telaviv:['Tel Aviv','תל אביב']};
 export const stageLabels = {operating:['Operating','פעיל'],construction:['Under construction','בבנייה'],planning:['In planning','בתכנון'],permitting:['Permits & procurement','היתרים ורכש'],research:['Research pilot','פיילוט מחקר'],announced:['Announced','הוכרז'],hold:['On hold','בהשהיה'],cancelled:['Cancelled','בוטל'],unknown:['Not established','לא נקבע']};
 export const publicClaims = p => (p.claims||[]).filter(c=>c.visibility==='public'&&c.editorialState==='published');
 export const stageClaim = p => publicClaims(p).find(c=>c.property==='actual_implementation_stage');
@@ -42,7 +42,7 @@ export function projectClaimFreshness(claim,now=new Date()){
 }
 export function withLiveFreshness(cw,now=new Date()){if(!cw)return null;const f=evidenceFreshness(cw.observedAt,now);return {...cw,freshness:f.key,evidenceAgeDays:f.days,freshnessComputedAt:now.toISOString().slice(0,10)};}
 export function normalizeSearch(value){return String(value??'').normalize('NFKC').toLowerCase().replace(/[\u0591-\u05c7]/g,'').replace(/[’'"״׳-]/g,' ').replace(/\s+/g,' ').trim();}
-export function districtKeys(value){return String(value||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const n=normalizeSearch(s);if(/north|צפון/.test(n))return 'north';if(/south|negev|דרום|נגב/.test(n))return 'south';if(/haifa|חיפה/.test(n))return 'haifa';if(/jerusalem|ירושלים/.test(n))return 'jerusalem';if(/central|center|מרכז/.test(n))return 'central';if(/tel aviv|תל אביב/.test(n))return 'telaviv';return s;}).filter((s,i,a)=>a.indexOf(s)===i);}
+export function districtKeys(value){return String(value||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const n=normalizeSearch(s);if(/golan|גולן/.test(n))return 'golan';if(/north|צפון/.test(n))return 'north';if(/south|negev|דרום|נגב/.test(n))return 'south';if(/haifa|חיפה/.test(n))return 'haifa';if(/jerusalem|ירושלים/.test(n))return 'jerusalem';if(/central|center|מרכז/.test(n))return 'central';if(/tel aviv|תל אביב/.test(n))return 'telaviv';return s;}).filter((s,i,a)=>a.indexOf(s)===i);}
 export function stageKey(code){return ({operational:'operating',pilot_operational:'operating',commissioned:'operating',under_construction:'construction',construction:'construction',planning:'planning',planned:'planning',permitting_procurement:'permitting',permits_procurement:'permitting',research_pilot:'research',announced:'announced',on_hold:'hold',cancelled:'cancelled'})[code]||'unknown';}
 function point(p){return Array.isArray(p)&&p.length>=2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90;}
 function ring(r){return Array.isArray(r)&&r.length>=4&&r.every(point)&&r[0][0]===r.at(-1)[0]&&r[0][1]===r.at(-1)[1];}

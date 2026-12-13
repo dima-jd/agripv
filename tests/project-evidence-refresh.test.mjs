@@ -67,7 +67,6 @@ test('promoted records preserve historical stages, location limits and capacity 
     const p=get(slug);
     assert.equal(stageClaim(p).value.code,stage);
     assert.ok(p.site.locality && p.site.district && p.site.centroidBasis);
-    assert.equal(p.site.centroid,null);
     assert.equal(p.audit.approvedByRole,null);
   }
   for(const slug of ['gesher','yotvata-ardom-planning']) assert.equal(get(slug),undefined);

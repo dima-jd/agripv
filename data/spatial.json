@@ -1,26 +1,28 @@
 {
   "contractVersion": "agripv-spatial-intelligence/v1",
   "methodologyVersion": "agripv-spatial/1.1.0",
-  "spatialBatchId": "spatial-intelligence-2026-11-22-001",
-  "generatedAt": "2026-11-22T20:37:07.424Z",
-  "sourceBatchId": "agro-2026-11-22-001",
+  "spatialBatchId": "spatial-intelligence-2026-12-13-001",
+  "generatedAt": "2026-12-13T18:59:07.168Z",
+  "sourceBatchId": "agro-2026-12-13-001",
   "projectReviewBatchId": "project-review-2026-09-13",
   "summary": {
-    "totalPlanningRecords": 117,
+    "totalPlanningRecords": 122,
     "constructionWatch": {
-      "observed_physical": 2,
-      "field_verification_priority": 59,
+      "observed_physical": 3,
+      "field_verification_priority": 60,
       "preconstruction_signal": 1,
-      "not_in_watch": 55
+      "not_in_watch": 58
     },
     "screeningPriority": {
-      "high": 61,
-      "medium": 45,
+      "high": 62,
+      "medium": 49,
       "early": 11
     },
     "technicalSuitabilityAssessed": 0,
-    "projectsLinked": 6,
-    "approvedLinksWithoutCurrentPlan": []
+    "projectsLinked": 9,
+    "approvedLinksWithoutCurrentPlan": [
+      "2005077576"
+    ]
   },
   "methodology": {
     "constructionWatch": "A research queue combining reviewed physical-stage evidence with mature official plans that still require field verification. A verification priority is never a construction claim.",
@@ -121,7 +123,7 @@
         "basis": "reviewed_actual_stage",
         "stage": "construction",
         "observedAt": "2026-04-20",
-        "checkedAt": "2026-08-29",
+        "checkedAt": "2026-12-13",
         "evidenceStatus": "corroborated",
         "freshness": "stale",
         "explanation": "A reviewed actual-stage claim supports Construction. This is dated evidence, not an inference from planning status."
@@ -271,7 +273,7 @@
         "basis": "reviewed_actual_stage",
         "stage": "permits_procurement",
         "observedAt": "2026-08-19",
-        "checkedAt": "2026-08-30",
+        "checkedAt": "2026-12-13",
         "evidenceStatus": "corroborated",
         "freshness": "stale",
         "explanation": "Reviewed evidence supports permits or procurement activity. Construction is explicitly not claimed."
@@ -564,17 +566,17 @@
     {
       "officialPlanId": "6005182200",
       "planNumber": "651-1017292",
-      "projectId": null,
+      "projectId": "project-alumim",
       "constructionWatch": {
-        "category": "field_verification_priority",
-        "label": "Field verification priority",
-        "basis": "planning_maturity_only",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
+        "category": "observed_physical",
+        "label": "Observed physical evidence",
+        "basis": "reviewed_actual_stage",
+        "stage": "construction",
+        "observedAt": "2025-05-28",
+        "checkedAt": "2026-12-13",
+        "evidenceStatus": "documented",
+        "freshness": "stale",
+        "explanation": "A reviewed actual-stage claim supports Construction. This is dated evidence, not an inference from planning status."
       },
       "screening": {
         "priority": "high",
@@ -1389,16 +1391,16 @@
     {
       "officialPlanId": "6005243048",
       "planNumber": "632-1118827",
-      "projectId": null,
+      "projectId": "project-beit-nir",
       "constructionWatch": {
         "category": "field_verification_priority",
         "label": "Field verification priority",
         "basis": "planning_maturity_only",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
+        "stage": "planning",
+        "observedAt": "2026-11-11",
+        "checkedAt": "2026-12-13",
+        "evidenceStatus": "documented",
+        "freshness": "current",
         "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
       },
       "screening": {
@@ -1689,16 +1691,16 @@
     {
       "officialPlanId": "2005333176",
       "planNumber": "201-1261155",
-      "projectId": null,
+      "projectId": "project-kfar-masaryk",
       "constructionWatch": {
         "category": "field_verification_priority",
         "label": "Field verification priority",
         "basis": "planning_maturity_only",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
+        "stage": "planning",
+        "observedAt": "2025-11-09",
+        "checkedAt": "2026-12-13",
+        "evidenceStatus": "documented",
+        "freshness": "stale",
         "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
       },
       "screening": {
@@ -2212,6 +2214,81 @@
       }
     },
     {
+      "officialPlanId": "3005511904",
+      "planNumber": "303-1548999",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 129,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "כפר גלים · חיפה"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "129 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
       "officialPlanId": "2005511946",
       "planNumber": "219-1549070",
       "projectId": null,
@@ -2343,81 +2420,6 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "383.4 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "6005504366",
-      "planNumber": "625-1536432",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 437.5,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "כרמים · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "437.5 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -2662,6 +2664,81 @@
       }
     },
     {
+      "officialPlanId": "2005464974",
+      "planNumber": "206-1473545",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 307.7,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "שטח פרטי פתוח , קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "הזורעים · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "307.7 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
       "officialPlanId": "1005094028",
       "planNumber": "151-0899716",
       "projectId": null,
@@ -2732,6 +2809,81 @@
             "points": 5,
             "maxPoints": 5,
             "evidence": "2026-03-09"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005467440",
+      "planNumber": "214-1477603",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 234.7,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "אלמות · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "234.7 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
           }
         ]
       }
@@ -2943,81 +3095,6 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "493.6 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "2005513978",
-      "planNumber": "254-1552421",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 70,
-        "maxScore": 100,
-        "boundaryAreaDunam": 417.4,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 5,
-            "maxPoints": 10,
-            "evidence": "locality missing · צפון"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "417.4 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -3712,81 +3789,6 @@
       }
     },
     {
-      "officialPlanId": "2005444366",
-      "planNumber": "253-1439470",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "early",
-        "label": "Early screening lead",
-        "score": 68,
-        "maxScore": 100,
-        "boundaryAreaDunam": 524.7,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "דרך מאושרת , נחל/תעלת נחל , קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "כפר בלום · צפון"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 8,
-            "maxPoints": 15,
-            "evidence": "524.7 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
       "officialPlanId": "2005394774",
       "planNumber": "253-1357912",
       "projectId": null,
@@ -4006,7 +4008,7 @@
             "label": "Official status date supplied",
             "points": 5,
             "maxPoints": 5,
-            "evidence": "2026-11-18"
+            "evidence": "2026-11-19"
           }
         ]
       }
@@ -4231,157 +4233,7 @@
             "label": "Official status date supplied",
             "points": 5,
             "maxPoints": 5,
-            "evidence": "2026-11-18"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "3005520596",
-      "planNumber": "303-1563022",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 70,
-        "maxScore": 100,
-        "boundaryAreaDunam": 378.5,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 5,
-            "maxPoints": 10,
-            "evidence": "locality missing · חיפה"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "378.5 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "6005491196",
-      "planNumber": "631-1515642",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 326.5,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "נחל/תעלת נחל , קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "עין צורים · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "326.5 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
+            "evidence": "2026-11-19"
           }
         ]
       }
@@ -4612,81 +4464,6 @@
       }
     },
     {
-      "officialPlanId": "2005454878",
-      "planNumber": "202-1456136",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 323.4,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "שטח פרטי פתוח , קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "נוה איתן · צפון"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "323.4 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
       "officialPlanId": "2005554932",
       "planNumber": "204-1620137",
       "projectId": null,
@@ -4818,81 +4595,6 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "300.2 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "6005430740",
-      "planNumber": "613-1416593",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 304.4,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "מצפה רמון · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "304.4 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -5287,83 +4989,8 @@
       }
     },
     {
-      "officialPlanId": "6005372856",
-      "planNumber": "651-1322130",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "field_verification_priority",
-        "label": "Field verification priority",
-        "basis": "planning_maturity_only",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
-      },
-      "screening": {
-        "priority": "high",
-        "label": "High screening priority",
-        "score": 85,
-        "maxScore": 100,
-        "boundaryAreaDunam": 487.2,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "בני נצרים · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "487.2 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 15,
-            "maxPoints": 25,
-            "evidence": "פרסום הפקדה בעיתונות"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "6005505260",
-      "planNumber": "616-1537596",
+      "officialPlanId": "99005543406",
+      "planNumber": "תתל/ 233",
       "projectId": null,
       "constructionWatch": {
         "category": "not_in_watch",
@@ -5377,11 +5004,11 @@
         "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
       },
       "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
+        "priority": "early",
+        "label": "Early screening lead",
+        "score": 53,
         "maxScore": 100,
-        "boundaryAreaDunam": 300,
+        "boundaryAreaDunam": 999.9,
         "suitabilityConclusion": "not_assessed",
         "factors": [
           {
@@ -5394,9 +5021,9 @@
           {
             "code": "agricultural_land_designation",
             "label": "Agricultural land-use designation supplied",
-            "points": 15,
+            "points": 0,
             "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
+            "evidence": "Not supplied"
           },
           {
             "code": "mapped_geometry",
@@ -5410,14 +5037,14 @@
             "label": "Locality and district supplied",
             "points": 10,
             "maxPoints": 10,
-            "evidence": "(חסר) , תמורים · דרום"
+            "evidence": "ניר יצחק · דרום"
           },
           {
             "code": "planning_boundary_scale",
             "label": "Boundary scale useful for screening",
-            "points": 15,
+            "points": 8,
             "maxPoints": 15,
-            "evidence": "300 dunam planning boundary"
+            "evidence": "999.9 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -5437,26 +5064,26 @@
       }
     },
     {
-      "officialPlanId": "2005419938",
-      "planNumber": "202-1399138",
+      "officialPlanId": "6005520454",
+      "planNumber": "604-1562842",
       "projectId": null,
       "constructionWatch": {
-        "category": "field_verification_priority",
-        "label": "Field verification priority",
-        "basis": "planning_maturity_only",
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
         "stage": "not_assessed",
         "observedAt": null,
         "checkedAt": null,
         "evidenceStatus": "unassessed",
         "freshness": "not_applicable",
-        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
       },
       "screening": {
-        "priority": "high",
-        "label": "High screening priority",
-        "score": 80,
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 70,
         "maxScore": 100,
-        "boundaryAreaDunam": 172.2,
+        "boundaryAreaDunam": 103.1,
         "suitabilityConclusion": "not_assessed",
         "factors": [
           {
@@ -5485,21 +5112,21 @@
             "label": "Locality and district supplied",
             "points": 5,
             "maxPoints": 10,
-            "evidence": "locality missing · צפון"
+            "evidence": "locality missing · דרום"
           },
           {
             "code": "planning_boundary_scale",
             "label": "Boundary scale useful for screening",
             "points": 15,
             "maxPoints": 15,
-            "evidence": "172.2 dunam planning boundary"
+            "evidence": "103.1 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
             "label": "Official planning maturity",
-            "points": 15,
+            "points": 5,
             "maxPoints": 25,
-            "evidence": "פרסום הפקדה בעיתונות"
+            "evidence": "עמידה בתנאי סף"
           },
           {
             "code": "status_date_traceability",
@@ -5529,7 +5156,7 @@
       "screening": {
         "priority": "high",
         "label": "High screening priority",
-        "score": 85,
+        "score": 100,
         "maxScore": 100,
         "boundaryAreaDunam": 194.5,
         "suitabilityConclusion": "not_assessed",
@@ -5572,16 +5199,16 @@
           {
             "code": "planning_maturity",
             "label": "Official planning maturity",
-            "points": 15,
+            "points": 25,
             "maxPoints": 25,
-            "evidence": "פרסום הפקדה בעיתונות"
+            "evidence": "מאושרת"
           },
           {
             "code": "status_date_traceability",
             "label": "Official status date supplied",
-            "points": 0,
+            "points": 5,
             "maxPoints": 5,
-            "evidence": "Not supplied"
+            "evidence": "2026-12-03"
           }
         ]
       }
@@ -5725,6 +5352,81 @@
             "points": 15,
             "maxPoints": 25,
             "evidence": "פרסום הפקדה בעיתונות"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005454878",
+      "planNumber": "202-1456136",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 323.5,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "נוה איתן · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "323.5 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
           },
           {
             "code": "status_date_traceability",
@@ -6787,156 +6489,6 @@
       }
     },
     {
-      "officialPlanId": "6005491250",
-      "planNumber": "632-1515766",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 499.8,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "נגבה · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "499.8 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "6005465002",
-      "planNumber": "651-1473677",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "early",
-        "label": "Early screening lead",
-        "score": 68,
-        "maxScore": 100,
-        "boundaryAreaDunam": 500.1,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "נירים · דרום"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 8,
-            "maxPoints": 15,
-            "evidence": "500.1 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
       "officialPlanId": "6005409246",
       "planNumber": "651-1380633",
       "projectId": null,
@@ -6993,81 +6545,6 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "300.7 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
-      "officialPlanId": "2005445314",
-      "planNumber": "204-1440940",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
-        "maxScore": 100,
-        "boundaryAreaDunam": 195.2,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "חפצי-בה · צפון"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "195.2 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -7387,81 +6864,6 @@
       }
     },
     {
-      "officialPlanId": "2005444026",
-      "planNumber": "253-1438951",
-      "projectId": null,
-      "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
-        "stage": "not_assessed",
-        "observedAt": null,
-        "checkedAt": null,
-        "evidenceStatus": "unassessed",
-        "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
-      },
-      "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 70,
-        "maxScore": 100,
-        "boundaryAreaDunam": 352.3,
-        "suitabilityConclusion": "not_assessed",
-        "factors": [
-          {
-            "code": "official_agripv_record",
-            "label": "Official AGRO planning record",
-            "points": 20,
-            "maxPoints": 20,
-            "evidence": "The polygon is present in the Planning Administration AGRO layer."
-          },
-          {
-            "code": "agricultural_land_designation",
-            "label": "Agricultural land-use designation supplied",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "יער נטע אדם , קרקע חקלאית"
-          },
-          {
-            "code": "mapped_geometry",
-            "label": "Mapped planning geometry",
-            "points": 10,
-            "maxPoints": 10,
-            "evidence": "Display geometry present"
-          },
-          {
-            "code": "location_resolution",
-            "label": "Locality and district supplied",
-            "points": 5,
-            "maxPoints": 10,
-            "evidence": "locality missing · צפון"
-          },
-          {
-            "code": "planning_boundary_scale",
-            "label": "Boundary scale useful for screening",
-            "points": 15,
-            "maxPoints": 15,
-            "evidence": "352.3 dunam planning boundary"
-          },
-          {
-            "code": "planning_maturity",
-            "label": "Official planning maturity",
-            "points": 5,
-            "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
-          },
-          {
-            "code": "status_date_traceability",
-            "label": "Official status date supplied",
-            "points": 0,
-            "maxPoints": 5,
-            "evidence": "Not supplied"
-          }
-        ]
-      }
-    },
-    {
       "officialPlanId": "2005528044",
       "planNumber": "254-1576206",
       "projectId": null,
@@ -7518,6 +6920,81 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "358.1 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005513978",
+      "planNumber": "254-1552421",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 70,
+        "maxScore": 100,
+        "boundaryAreaDunam": 480.9,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 5,
+            "maxPoints": 10,
+            "evidence": "locality missing · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "480.9 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -7762,8 +7239,8 @@
       }
     },
     {
-      "officialPlanId": "2005469842",
-      "planNumber": "206-1481530",
+      "officialPlanId": "6005491196",
+      "planNumber": "631-1515642",
       "projectId": null,
       "constructionWatch": {
         "category": "not_in_watch",
@@ -7777,9 +7254,84 @@
         "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
       },
       "screening": {
-        "priority": "early",
-        "label": "Early screening lead",
-        "score": 68,
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 352.9,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "נחל/תעלת נחל , קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "עין צורים · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "352.9 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005469842",
+      "planNumber": "206-1481530",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "field_verification_priority",
+        "label": "Field verification priority",
+        "basis": "planning_maturity_only",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 78,
         "maxScore": 100,
         "boundaryAreaDunam": 502.8,
         "suitabilityConclusion": "not_assessed",
@@ -7822,9 +7374,9 @@
           {
             "code": "planning_maturity",
             "label": "Official planning maturity",
-            "points": 5,
+            "points": 15,
             "maxPoints": 25,
-            "evidence": "עמידה בתנאי סף"
+            "evidence": "פרסום הפקדה בעיתונות"
           },
           {
             "code": "status_date_traceability",
@@ -8137,6 +7689,81 @@
       }
     },
     {
+      "officialPlanId": "6005505260",
+      "planNumber": "616-1537596",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 299.1,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "(חסר) , תמורים · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "299.1 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
       "officialPlanId": "6005282108",
       "planNumber": "634-1181825",
       "projectId": null,
@@ -8287,8 +7914,8 @@
       }
     },
     {
-      "officialPlanId": "3005520578",
-      "planNumber": "303-1562974",
+      "officialPlanId": "3005520596",
+      "planNumber": "303-1563022",
       "projectId": null,
       "constructionWatch": {
         "category": "not_in_watch",
@@ -8304,9 +7931,9 @@
       "screening": {
         "priority": "medium",
         "label": "Medium screening priority",
-        "score": 75,
+        "score": 70,
         "maxScore": 100,
-        "boundaryAreaDunam": 326.1,
+        "boundaryAreaDunam": 380.3,
         "suitabilityConclusion": "not_assessed",
         "factors": [
           {
@@ -8321,7 +7948,7 @@
             "label": "Agricultural land-use designation supplied",
             "points": 15,
             "maxPoints": 15,
-            "evidence": "דרך מאושרת , קרקע חקלאית"
+            "evidence": "נחל/תעלת נחל , קרקע חקלאית"
           },
           {
             "code": "mapped_geometry",
@@ -8333,16 +7960,16 @@
           {
             "code": "location_resolution",
             "label": "Locality and district supplied",
-            "points": 10,
+            "points": 5,
             "maxPoints": 10,
-            "evidence": "עין כרמל · חיפה"
+            "evidence": "locality missing · חיפה"
           },
           {
             "code": "planning_boundary_scale",
             "label": "Boundary scale useful for screening",
             "points": 15,
             "maxPoints": 15,
-            "evidence": "326.1 dunam planning boundary"
+            "evidence": "380.3 dunam planning boundary"
           },
           {
             "code": "planning_maturity",
@@ -8737,24 +8364,99 @@
       }
     },
     {
-      "officialPlanId": "6005399346",
-      "planNumber": "651-1365345",
+      "officialPlanId": "2005419938",
+      "planNumber": "202-1399138",
       "projectId": null,
       "constructionWatch": {
-        "category": "not_in_watch",
-        "label": "Not in construction watch",
-        "basis": "early_planning_record",
+        "category": "field_verification_priority",
+        "label": "Field verification priority",
+        "basis": "planning_maturity_only",
         "stage": "not_assessed",
         "observedAt": null,
         "checkedAt": null,
         "evidenceStatus": "unassessed",
         "freshness": "not_applicable",
-        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
       },
       "screening": {
-        "priority": "medium",
-        "label": "Medium screening priority",
-        "score": 75,
+        "priority": "high",
+        "label": "High screening priority",
+        "score": 80,
+        "maxScore": 100,
+        "boundaryAreaDunam": 172.2,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 5,
+            "maxPoints": 10,
+            "evidence": "locality missing · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "172.2 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 15,
+            "maxPoints": 25,
+            "evidence": "פרסום הפקדה בעיתונות"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005399346",
+      "planNumber": "651-1365345",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "field_verification_priority",
+        "label": "Field verification priority",
+        "basis": "planning_maturity_only",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
+      },
+      "screening": {
+        "priority": "high",
+        "label": "High screening priority",
+        "score": 85,
         "maxScore": 100,
         "boundaryAreaDunam": 304.1,
         "suitabilityConclusion": "not_assessed",
@@ -8793,6 +8495,681 @@
             "points": 15,
             "maxPoints": 15,
             "evidence": "304.1 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 15,
+            "maxPoints": 25,
+            "evidence": "פרסום הפקדה בעיתונות"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005444026",
+      "planNumber": "253-1438951",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 342.3,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "משגב עם · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "342.3 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005444366",
+      "planNumber": "253-1439470",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "early",
+        "label": "Early screening lead",
+        "score": 68,
+        "maxScore": 100,
+        "boundaryAreaDunam": 524.3,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "דרך מאושרת , נחל/תעלת נחל , קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "כפר בלום · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 8,
+            "maxPoints": 15,
+            "evidence": "524.3 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "3005520578",
+      "planNumber": "303-1562974",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 326.1,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "דרך מאושרת , קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "עין כרמל · חיפה"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "326.1 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005491250",
+      "planNumber": "632-1515766",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 499.8,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "נגבה · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "499.8 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005372856",
+      "planNumber": "651-1322130",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "field_verification_priority",
+        "label": "Field verification priority",
+        "basis": "planning_maturity_only",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The official plan is approved or deposited, but no reviewed evidence in this registry establishes construction. This is a research lead, not a construction claim."
+      },
+      "screening": {
+        "priority": "high",
+        "label": "High screening priority",
+        "score": 85,
+        "maxScore": 100,
+        "boundaryAreaDunam": 487.2,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "בני נצרים · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "487.2 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 15,
+            "maxPoints": 25,
+            "evidence": "פרסום הפקדה בעיתונות"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005430740",
+      "planNumber": "613-1416593",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 304.4,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "מצפה רמון · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "304.4 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005465002",
+      "planNumber": "651-1473677",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "early",
+        "label": "Early screening lead",
+        "score": 68,
+        "maxScore": 100,
+        "boundaryAreaDunam": 500.1,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "נירים · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 8,
+            "maxPoints": 15,
+            "evidence": "500.1 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "6005504366",
+      "planNumber": "625-1536432",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 437.5,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "כרמים · דרום"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "437.5 dunam planning boundary"
+          },
+          {
+            "code": "planning_maturity",
+            "label": "Official planning maturity",
+            "points": 5,
+            "maxPoints": 25,
+            "evidence": "עמידה בתנאי סף"
+          },
+          {
+            "code": "status_date_traceability",
+            "label": "Official status date supplied",
+            "points": 0,
+            "maxPoints": 5,
+            "evidence": "Not supplied"
+          }
+        ]
+      }
+    },
+    {
+      "officialPlanId": "2005445314",
+      "planNumber": "204-1440940",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "early_planning_record",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The planning record is earlier-stage and no reviewed physical implementation signal is published."
+      },
+      "screening": {
+        "priority": "medium",
+        "label": "Medium screening priority",
+        "score": 75,
+        "maxScore": 100,
+        "boundaryAreaDunam": 195.2,
+        "suitabilityConclusion": "not_assessed",
+        "factors": [
+          {
+            "code": "official_agripv_record",
+            "label": "Official AGRO planning record",
+            "points": 20,
+            "maxPoints": 20,
+            "evidence": "The polygon is present in the Planning Administration AGRO layer."
+          },
+          {
+            "code": "agricultural_land_designation",
+            "label": "Agricultural land-use designation supplied",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "קרקע חקלאית"
+          },
+          {
+            "code": "mapped_geometry",
+            "label": "Mapped planning geometry",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "Display geometry present"
+          },
+          {
+            "code": "location_resolution",
+            "label": "Locality and district supplied",
+            "points": 10,
+            "maxPoints": 10,
+            "evidence": "חפצי-בה · צפון"
+          },
+          {
+            "code": "planning_boundary_scale",
+            "label": "Boundary scale useful for screening",
+            "points": 15,
+            "maxPoints": 15,
+            "evidence": "195.2 dunam planning boundary"
           },
           {
             "code": "planning_maturity",

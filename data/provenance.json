@@ -1,12 +1,12 @@
 {
   "reviewedAt": "2026-09-13",
-  "planningSourceLastEditAt": "2026-11-20T10:06:46.402Z",
-  "planningBatchId": "agro-2026-11-22-001",
-  "planningRetrievedAt": "2026-11-22T12:20:30.153Z",
+  "planningSourceLastEditAt": "2026-12-11T10:06:40.005Z",
+  "planningBatchId": "agro-2026-12-13-001",
+  "planningRetrievedAt": "2026-12-13T18:35:51.827Z",
   "potentialSnapshot": "solar-potential-2026-09-04-001",
-  "candidatesSnapshotAt": "2026-11-22T12:20:45.203Z",
+  "candidatesSnapshotAt": "2026-12-13T18:36:27.701Z",
   "candidatesMethodology": "agripv-screening/3.0.0",
-  "constructionWatchBatchId": "spatial-intelligence-2026-11-22-001",
+  "constructionWatchBatchId": "spatial-intelligence-2026-12-13-001",
   "pvPlansRetrievedAt": "2026-11-22T22:04:46.335Z",
   "storagePlansRetrievedAt": "2026-11-22T22:04:47.099Z",
   "constraintsRetrievedAt": "2026-11-23T12:11:08.198Z",
@@ -41,7 +41,7 @@
   },
   "counts": {
     "projects": 18,
-    "plans": 117,
+    "plans": 122,
     "candidates": 500,
     "industrial": 175,
     "public": 18184,
@@ -51,7 +51,7 @@
     "environment": 671,
     "water": 515
   },
-  "assembledAt": "2026-11-24T19:53:19.172Z",
+  "assembledAt": "2026-12-13T18:59:07.168Z",
   "potentialSources": [
     {
       "sourceId": "source-govmap-solar-potential-2025",

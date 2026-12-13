@@ -20,6 +20,8 @@
   aside { border-inline-end:1px solid var(--line); overflow:auto; padding:16px; background:var(--panel); }
   .crumbs { font-size:13px; margin:0 0 10px; } .crumbs a { color:var(--accent); display:inline-flex; min-height:24px; align-items:center; }
   #map { height:100%; }
+  #app.map-unavailable { grid-template-columns:1fr; grid-template-rows:1fr; }
+  #app.map-unavailable aside { border:0; order:0; }
   h1 { font-size:17px; margin:0 0 4px; }
   .muted { color:var(--muted); font-size:12.5px; }
   .row { display:flex; gap:8px; align-items:center; justify-content:space-between; }
@@ -61,6 +63,7 @@
     <div class="legend" id="legend"></div>
     <p class="note" data-t="disclaimer"></p>
     <p class="muted" id="meta"></p>
+    <p class="note" id="map-status" role="status" hidden></p>
     <div id="detail" hidden></div>
   </aside>
   <div id="map"></div>
@@ -88,21 +91,36 @@ const qs = new URLSearchParams(location.search); if (qs.get('lang') === 'he') la
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[֑-ׇ]/g, '').replace(/[’'"״׳-]/g, ' ').replace(/\s+/g, ' ').trim();
 
-const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
-const map = new maplibregl.Map({ container:'map', bounds:[[34.2, 29.45], [35.95, 33.35]], fitBoundsOptions:{ padding:20 }, maxBounds:[[33.5, 29.0], [36.5, 33.8]],
-  style:'https://tiles.openfreemap.org/styles/positron' });
-const PARCELS_SOURCE = { type:'vector', url:'pmtiles://' + new URL('parcels.pmtiles', location.href).href, attribution:'Parcels: <a href="https://moag.maps.arcgis.com/home/item.html?id=7d49dd443df440999a05965dbb005d0a" target="_blank" rel="noopener">Israel Ministry of Agriculture and Food Security, “Agricultural parcels for analysis”</a> · Plans: Israel Planning Administration (AGRO)' };
-const colorExpr = ['case', ['==', ['get','st'], 'eligible'], ['match', ['get','b'], 'high', COLORS.high, 'medium', COLORS.medium, COLORS.early], ['match', ['get','st'], ...Object.entries(COLORS).filter(([k]) => !['high','medium','early'].includes(k)).flat(), '#999']];
-map.on('load', () => {
-  map.addSource('parcels', PARCELS_SOURCE);
-  map.addLayer({ id:'parcels-fill', type:'fill', source:'parcels', 'source-layer':'parcels', paint:{ 'fill-color':colorExpr, 'fill-opacity':['interpolate',['linear'],['zoom'],7,0.85,13,0.6] } });
-  map.addLayer({ id:'parcels-line', type:'line', source:'parcels', 'source-layer':'parcels', minzoom:12, paint:{ 'line-color':'#222', 'line-width':0.4, 'line-opacity':0.5 } });
-  setTimeout(applyFilters);
-  map.addLayer({ id:'parcels-selected', type:'line', source:'parcels', 'source-layer':'parcels', filter:['==',['get','id'],-1], paint:{ 'line-color':'#ff2d55', 'line-width':3 } });
-});
-map.on('click', 'parcels-fill', ev => { const f = ev.features[0]; if (f) showParcel(f.properties.id); });
-map.on('mouseenter', 'parcels-fill', () => map.getCanvas().style.cursor = 'pointer');
-map.on('mouseleave', 'parcels-fill', () => map.getCanvas().style.cursor = '');
+let map = null;
+let localitySummary = null;
+function initMap() {
+  try {
+    const protocol = new pmtiles.Protocol(); maplibregl.addProtocol('pmtiles', protocol.tile);
+    map = new maplibregl.Map({ container:'map', bounds:[[34.2, 29.45], [35.95, 33.35]], fitBoundsOptions:{ padding:20 }, maxBounds:[[33.5, 29.0], [36.5, 33.8]],
+      style:'https://tiles.openfreemap.org/styles/positron' });
+  } catch {
+    map = null;
+    document.getElementById('app').classList.add('map-unavailable');
+    document.getElementById('map').hidden = true;
+    document.getElementById('filters').hidden = true;
+    render();
+    return;
+  }
+  const PARCELS_SOURCE = { type:'vector', url:'pmtiles://' + new URL('parcels.pmtiles', location.href).href, attribution:'Parcels: <a href="https://moag.maps.arcgis.com/home/item.html?id=7d49dd443df440999a05965dbb005d0a" target="_blank" rel="noopener">Israel Ministry of Agriculture and Food Security, “Agricultural parcels for analysis”</a> · Plans: Israel Planning Administration (AGRO)' };
+  const colorExpr = ['case', ['==', ['get','st'], 'eligible'], ['match', ['get','b'], 'high', COLORS.high, 'medium', COLORS.medium, COLORS.early], ['match', ['get','st'], ...Object.entries(COLORS).filter(([k]) => !['high','medium','early'].includes(k)).flat(), '#999']];
+  map.on('load', () => {
+    map.addSource('parcels', PARCELS_SOURCE);
+    map.addLayer({ id:'parcels-fill', type:'fill', source:'parcels', 'source-layer':'parcels', paint:{ 'fill-color':colorExpr, 'fill-opacity':['interpolate',['linear'],['zoom'],7,0.85,13,0.6] } });
+    map.addLayer({ id:'parcels-line', type:'line', source:'parcels', 'source-layer':'parcels', minzoom:12, paint:{ 'line-color':'#222', 'line-width':0.4, 'line-opacity':0.5 } });
+    map.addLayer({ id:'parcels-selected', type:'line', source:'parcels', 'source-layer':'parcels', filter:['==',['get','id'],-1], paint:{ 'line-color':'#ff2d55', 'line-width':3 } });
+    applyFilters();
+  });
+  map.on('click', 'parcels-fill', ev => { const f = ev.features[0]; if (f) showParcel(f.properties.id); });
+  map.on('mouseenter', 'parcels-fill', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'parcels-fill', () => map.getCanvas().style.cursor = '');
+  map.on('moveend', updateFilterStatus);
+  map.on('idle', () => { if (activeFilters()) updateFilterStatus(); });
+}
 
 async function getJSON(p) { const r = await fetch(p); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
 const shardCache = new Map();
@@ -117,9 +135,9 @@ async function showParcel(id, fly = false) {
   const t = T[lang], d = await parcelDetail(id), box = document.getElementById('detail');
   box.hidden = false;
   if (!d) { box.innerHTML = `<p>${e(t.f.parcel)} ${e(id)}: ${e(t.f.unknown)}</p>`; return; }
-  current = id;
-  if (map.getLayer('parcels-selected')) map.setFilter('parcels-selected', ['==', ['get','id'], Number(id)]);
-  if (fly && d.bbox) map.fitBounds([[d.bbox[0], d.bbox[1]], [d.bbox[2], d.bbox[3]]], { padding:80, maxZoom:16 });
+  current = id; localitySummary = null;
+  if (map?.getLayer('parcels-selected')) map.setFilter('parcels-selected', ['==', ['get','id'], Number(id)]);
+  if (fly && d.bbox) map?.fitBounds([[d.bbox[0], d.bbox[1]], [d.bbox[2], d.bbox[3]]], { padding:80, maxZoom:16 });
   const crop = lang === 'he' ? d.crop : (d.cropNameEn || d.crop);
   const date = d.sourceRecordDate ? `${fmtDay(d.sourceRecordDate, d.sourceRecordDatePrecision)}${d.sourceRecordDatePrecision === 'year' ? ` (${t.f.yearOnly})` : ''}` : t.f.unknown;
   const why = d.reasons.length ? d.reasons.map(r => e(t.reasons[r] || r)).join('<br>') : '';
@@ -153,22 +171,36 @@ function render() {
   document.getElementById('back-map').href = '../?lang=' + lang; document.getElementById('to-spfi').href = 'https://spfi.co.il/' + lang + '/';
   document.getElementById('lang').textContent = T[lang].lang;
   document.getElementById('meta').textContent = meta ? T[lang].meta(meta) : '';
-  renderLegend(); renderFilters(); search(); if (current != null) showParcel(current);
+  const mapStatus = document.getElementById('map-status');
+  if (document.getElementById('map').hidden) {
+    mapStatus.hidden = false;
+    mapStatus.textContent = lang === 'he' ? 'המפה אינה זמינה בדפדפן זה. אפשר עדיין לחפש יישוב או מזהה חלקה.' : 'The map is unavailable in this browser. You can still search by locality or parcel ID.';
+  }
+  renderLegend(); if (!document.getElementById('map').hidden) renderFilters(); search();
+  if (current != null) showParcel(current); else if (localitySummary) showLocality(localitySummary);
+}
+function showLocality(locality) {
+  current = null; localitySummary = locality;
+  const box = document.getElementById('detail');
+  box.hidden = false;
+  const heading = document.createElement('strong');
+  heading.textContent = [locality.locality, locality.authority].filter(Boolean).join(' · ');
+  const counts = document.createElement('p');
+  counts.textContent = lang === 'he' ? `${locality.eligible} חלקות מועמדות מתוך ${locality.parcels}` : `${locality.eligible} candidate parcels out of ${locality.parcels}`;
+  box.replaceChildren(heading, counts);
+  if (locality.bbox) map?.fitBounds([[locality.bbox[0], locality.bbox[1]], [locality.bbox[2], locality.bbox[3]]], { padding:40, maxZoom:15 });
 }
 function search() {
   const q = norm(document.getElementById('q').value), ul = document.getElementById('results');
   if (!q) { ul.innerHTML = ''; return; }
   const items = [];
   if (/^\d+$/.test(q)) items.push({ label:`${T[lang].f.parcel} ${q}`, go:() => showParcel(Number(q), true) });
-  for (const L of localities) { if (items.length >= 12) break; if (norm(L.locality).includes(q) || norm(L.authority).includes(q)) items.push({ label:`${L.locality ?? '—'} · ${L.authority ?? ''} (${L.eligible}/${L.parcels})`, go:() => map.fitBounds([[L.bbox[0], L.bbox[1]], [L.bbox[2], L.bbox[3]]], { padding:40, maxZoom:15 }) }); }
+  for (const L of localities) { if (items.length >= 12) break; if (norm(L.locality).includes(q) || norm(L.authority).includes(q)) items.push({ label:`${L.locality ?? '—'} · ${L.authority ?? ''} (${L.eligible}/${L.parcels})`, go:() => showLocality(L) }); }
   ul.innerHTML = items.map((x, i) => `<li tabindex="0" role="option" data-i="${i}">${e(x.label)}</li>`).join('');
   ul.querySelectorAll('li').forEach(li => { const go = () => items[li.dataset.i].go(); li.onclick = go; li.onkeydown = ev => { if (ev.key === 'Enter') go(); }; });
 }
 document.getElementById('q').addEventListener('input', search);
 document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'he' : 'en'; render(); };
-render();
-Promise.all([getJSON('meta.json'), getJSON('localities.json')]).then(([m, l]) => { meta = m; localities = l; render(); }).catch(err => { document.getElementById('meta').textContent = String(err); });
-
 // ---- Filters (candidate fields only; tile properties sl, pv, es, gl, gs, cf) ----
 var FILTERS, UPPER, fstate; // assigned lazily: render() runs before this part of the script
 function initFilters() { if (fstate) return; FILTERS = { slope:[['',null],['20','≤ 2°'],['50','≤ 5°']], solar:[['',null],['1650','≥ 1,650'],['1750','≥ 1,750']], sens:[['',null],['3',3],['4',4]], line:[['',null],['0','lt1km'],['1','1to3km'],['2','3to10km']], sub:[['',null],['0','lt5km'],['1','5to15km']] }; UPPER = { lt1km:1, '1to3km':3, '3to10km':10, lt5km:5, '5to15km':15 }; fstate = { slope:'', solar:'', sens:'', line:'', sub:'', flags:false }; }
@@ -184,13 +216,13 @@ function filterExpr() { initFilters();
 }
 function activeFilters() { initFilters(); return ['slope','solar','sens','line','sub'].filter(k => fstate[k]).length + (fstate.flags ? 1 : 0); }
 function applyFilters() {
-  if (!map.getLayer('parcels-fill')) return;
+  if (!map?.getLayer('parcels-fill')) return;
   const f = activeFilters() ? filterExpr() : null;
   map.setFilter('parcels-fill', f); map.setFilter('parcels-line', f);
   updateFilterStatus();
 }
 function updateFilterStatus() {
-  const box = document.getElementById('filter-status'); if (!box) return;
+  const box = document.getElementById('filter-status'); if (!box || !map?.getLayer('parcels-fill')) return;
   const n = activeFilters(), t = T[lang].filters;
   if (!n) { box.textContent = ''; return; }
   const ids = new Set(map.queryRenderedFeatures({ layers:['parcels-fill'] }).map(f => f.properties.id));
@@ -213,8 +245,12 @@ function renderFilters() { initFilters();
   box.querySelector('#filter-reset').addEventListener('click', () => { Object.assign(fstate, { slope:'', solar:'', sens:'', line:'', sub:'', flags:false }); renderFilters(); applyFilters(); });
   updateFilterStatus();
 }
-map.on('moveend', updateFilterStatus);
-map.on('idle', () => { if (activeFilters()) updateFilterStatus(); });
+render();
+getJSON('meta.json').then(m => { meta = m; render(); }).catch(() => {
+  document.getElementById('meta').textContent = lang === 'he' ? 'נתוני המקור לא נטענו.' : 'Source totals could not be loaded.';
+});
+getJSON('localities.json').then(l => { localities = l; search(); }).catch(() => {});
+initMap();
 </script>
 </body>
 </html>

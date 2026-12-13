@@ -40,7 +40,7 @@
     "source": "OpenStreetMap contributors (ODbL); aggregate figures only"
   },
   "counts": {
-    "projects": 20,
+    "projects": 9,
     "plans": 117,
     "candidates": 500,
     "industrial": 175,
@@ -49,7 +49,8 @@
     "storage": 32,
     "constraints": 4745,
     "environment": 671,
-    "water": 515
+    "water": 515,
+    "projectsPendingReview": 11
   },
   "assembledAt": "2026-11-24T19:53:19.172Z",
   "potentialSources": [
@@ -107,5 +108,5 @@
     "public": "Survey of Israel copyright; based on estimates and analyses; not for commercial use."
   },
   "latestTargetedProjectEvidenceReviewAt": "2026-12-13",
-  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and Southern Arava research facility; added 11 source-bounded records. The dataset-wide reviewedAt value is unchanged because other claims were not re-verified."
+  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and Southern Arava research facility. Eleven additional source-checked records are drafts pending editorial review and are excluded from public project counts. The dataset-wide reviewedAt value is unchanged."
 }

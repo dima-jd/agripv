@@ -105,5 +105,7 @@
     "agripv": "Screening shortlist from official agricultural parcel data; not a permit, grid, engineering, agronomic or investment recommendation.",
     "industrial": "Authority polygons visualize official municipal aggregates and are not industrial-building or roof footprints.",
     "public": "Survey of Israel copyright; based on estimates and analyses; not for commercial use."
-  }
+  },
+  "latestTargetedProjectEvidenceReviewAt": "2026-12-13",
+  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and the Southern Arava research facility. The dataset-wide reviewedAt value is unchanged."
 }

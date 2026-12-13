@@ -1,10 +1,11 @@
+import {coverageHTML} from './coverage-view.js';
 import {trackEvent} from '../analytics.js';
 import {parseCoordinates,containsPoint} from './field-check.js';
 import {nationalHTML,potentialDetail,evidenceExtra,categories,layerSourceNote,sourceAttribution} from './potential-view.js';
 import {drawRecords,colorFor,legendHTML,cwLabels} from './map-render.js';
 import {loadConstraints,drawConstraints,constraintsToggleHTML} from './constraints-overlay.js';
 import {loadEnvironment,drawEnvironment,envToggleHTML,envAttribution} from './env-overlay.js';
-import {layerNames,intersects,loadDatasets,readState,stateURL,filterRecords,exportRecords,exportCSV,safeURL as resolveURL,districtLabels,stageLabels,dateOnly,projectClaimFreshness} from './map-data.js';
+import {layerNames,intersects,loadDataset,loadDatasets,readState,stateURL,filterRecords,exportRecords,exportCSV,safeURL as resolveURL,districtLabels,stageLabels,dateOnly,projectClaimFreshness} from './map-data.js';
 import {candidateRegionLabel,cropLabel,formatDunam,layerDependencies,localityLabel} from './site-copy.js';
 import {detailHTML} from './map-detail.js';
 import {readerPages} from '../reader-pages.js';
@@ -86,7 +87,21 @@ function renderResults(fit=false){const rows=filtered();geometryFailures=rows.fi
 function paint(fit=false){if(!map)return;const rows=filtered();if(fit){map.invalidateSize();const extents=rows.map(r=>r.extent).filter(Boolean);if(extents.length){let west=180,south=90,east=-180,north=-90;for(const b of extents){west=Math.min(west,b[0]);south=Math.min(south,b[1]);east=Math.max(east,b[2]);north=Math.max(north,b[3]);}map.fitBounds([[south,west],[north,east]],{padding:[35,35],maxZoom:11});if(map.getZoom()<map.getBoundsZoom(ISRAEL))map.fitBounds(ISRAEL);}}shapes?.remove();const rendered=drawRecords(map,rows,id=>select(id),lang,cwOf);shapes=rendered.group;syncSourceAttribution();geometryFailures=rows.filter(r=>!r.geometryValid).length+rendered.failed;renderStatus();}
 let currentAttribution='';function syncSourceAttribution(){if(!map?.attributionControl)return;if(tiles?.getMaplibreMap?.())map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a> | <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a> '+t('Data from','נתונים מאת')+' <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>');const next=[sourceAttribution(layer,lang),showEnv&&layer!=='candidates'?envAttribution(lang):'',showConstraints?`<a href="https://mavat.iplan.gov.il" target="_blank" rel="noopener noreferrer">${lang==='he'?'מינהל התכנון':'Israel Planning Administration'}</a> · ${lang==='he'?'תמ״א 1, 1/26':'TAMA 1, 1/26'}`:''].filter(Boolean).filter((x,i,arr)=>arr.indexOf(x)===i).join(', ');if(next===currentAttribution)return;if(currentAttribution)map.attributionControl.removeAttribution(currentAttribution);if(next)map.attributionControl.addAttribution(next);currentAttribution=next;}
 async function activate(name){clearTimeout(searchTimer);if(name!==layer)trackEvent('map_layer_change',{domain:name,language:lang});layer=name;query='';district='';stage='';record='';areaBounds=null;pageSize=35;syncURL(true);renderChrome();renderResults(true);const needed=availableLayers(layerDependencies(name));if(needed.length)await load(needed);}
-async function openNational(){if(datasets.potential.status==='idle'||datasets.potential.status==='error')await load(['potential']);if(datasets.potential.data){show(nationalHTML(datasets.potential.data,lang));document.querySelectorAll('[data-open-layer]').forEach(b=>b.onclick=()=>{dialog.close();activate(b.dataset.openLayer);});}else show('<h2 id="detail-title">'+t('National potential unavailable','הפוטנציאל הארצי אינו זמין')+'</h2><p>'+t('Retry source information in the map controls.','נסו שוב בבקרי המפה.')+'</p>');}
+let coverageGeography;
+async function openNational(){
+ const names=['potential','candidates','plans','projects'];
+ const geo=coverageGeography?Promise.resolve(coverageGeography):fetch('./data/coverage-districts.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('District geography unavailable');return r.json();}).then(data=>coverageGeography=data).catch(()=>null);
+ const results=await Promise.all(names.map(async n=>[n,datasets[n].status==='ready'?datasets[n].data:
+  await loadDataset(n).then(result=>result.data).catch(()=>null)]));
+ const geography=await geo, source=new Map(results);
+ if(source.get('potential')){
+  const data=n=>source.get(n);
+  const national=nationalHTML(data('potential'),lang);
+  const coverage=coverageHTML({candidates:data('candidates'),plans:data('plans'),projects:data('projects'),geography},lang);
+  show(national.replace('</h2>','</h2>'+coverage));
+  document.querySelectorAll('[data-open-layer]').forEach(b=>b.onclick=()=>{dialog.close();activate(b.dataset.openLayer);});
+ }else show('<h2 id="detail-title">'+t('National potential unavailable','הפוטנציאל הארצי אינו זמין')+'</h2><p>'+t('Retry source information in the map controls.','נסו שוב בבקרי המפה.')+'</p>');
+}
 
 function select(id,push=true){if(candidateIdMap[id])id=candidateIdMap[id];record=id;const r=all.find(r=>r.id===id);if(r&&r.layer!==layer){layer=r.layer;renderChrome();renderResults();}syncURL(push);if(!r){show('<h2 id="detail-title">'+t('Record unavailable','הרשומה אינה זמינה')+'</h2><p>'+t('Check layer availability and retry if needed.','בדקו את זמינות השכבה ונסו שוב במידת הצורך.')+'</p>');return;}if(map&&r.geometryValid){map.stop();map.fitBounds(L.geoJSON(r.geometry).getBounds(),wide()?{paddingTopLeft:[lang==='he'?500:70,70],paddingBottomRight:[lang==='he'?70:500,70],maxZoom:14,animate:false}:{padding:[70,70],maxZoom:14,animate:false});}showDetail(r);}
 function show(html){document.getElementById('detail-content').innerHTML=html;const d=document.getElementById('detail');d.classList.toggle('side',wide());if(!d.open){lastFocus=document.activeElement;if(wide())d.show();else d.showModal();}d.scrollTop=0;}

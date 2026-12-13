@@ -10,6 +10,17 @@ export function safeURL(value,base) { if(!value)return null;try {const u=new URL
 export function dateOnly(value) {if(value==null||value==='')return null;const date=new Date(value);return Number.isNaN(date.getTime())?null:date.toISOString().slice(0,10);}
 export const FRESHNESS_CURRENT_DAYS=90;
 export function evidenceFreshness(observedAt,now=new Date()){const d=dateOnly(observedAt);if(!d)return {key:'unknown',days:null};const days=Math.floor((Date.parse(now.toISOString().slice(0,10))-Date.parse(d))/864e5);return {key:days<=FRESHNESS_CURRENT_DAYS?'current':'stale',days};}
+// Published project claims have their own re-check deadline. A source observation
+// date is not a substitute for a missing deadline or a time-bounded claim.
+export function projectClaimFreshness(claim,now=new Date()){
+ if(!claim||claim.freshness==='unknown'||claim.freshness==='not_applicable')return 'unknown';
+ if(claim.freshness==='stale')return 'stale';
+ const deadline=dateOnly(claim.staleAfter);
+ if(deadline && dateOnly(now)>deadline)return 'stale';
+ if(claim.freshness==='time_bounded')return 'time_bounded';
+ if(deadline||claim.freshness==='current')return 'current';
+ return 'unknown';
+}
 export function withLiveFreshness(cw,now=new Date()){if(!cw)return null;const f=evidenceFreshness(cw.observedAt,now);return {...cw,freshness:f.key,evidenceAgeDays:f.days,freshnessComputedAt:now.toISOString().slice(0,10)};}
 export function normalizeSearch(value){return String(value??'').normalize('NFKC').toLowerCase().replace(/[\u0591-\u05c7]/g,'').replace(/[’'"״׳-]/g,' ').replace(/\s+/g,' ').trim();}
 export function districtKeys(value){return String(value||'').split(',').map(s=>s.trim()).filter(Boolean).map(s=>{const n=normalizeSearch(s);if(/north|צפון/.test(n))return 'north';if(/south|negev|דרום|נגב/.test(n))return 'south';if(/haifa|חיפה/.test(n))return 'haifa';if(/jerusalem|ירושלים/.test(n))return 'jerusalem';if(/central|center|מרכז/.test(n))return 'central';if(/tel aviv|תל אביב/.test(n))return 'telaviv';return s;}).filter((s,i,a)=>a.indexOf(s)===i);}

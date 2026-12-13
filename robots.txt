@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://agripv.spfi.co.il/sitemap.xml

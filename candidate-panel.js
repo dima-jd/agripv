@@ -1,6 +1,7 @@
 // Candidate field panel: the facts first, details folded, every source credited once at the end.
 // Information blocks (solar, terrain, sensitivity, grid, planning flags) are not part of the ranking.
-import { safeURL, districtLabels } from './map-data.js';
+import {candidateRegionLabel,cropLabel,formatDunam,localityLabel} from './site-copy.js';
+import { safeURL } from './map-data.js';
 import { kindLabel } from './constraints-overlay.js';
 import { LEVELS, BANDS } from './env-overlay.js';
 import { VARIANTS, toLocal, layout } from './design/layout.js';
@@ -28,8 +29,8 @@ export function candidatePanelHTML(r, lang) {
   const he = lang === 'he', i = he ? 1 : 0, t = (en, h) => he ? h : en, raw = r.raw || {};
   const num = (v, d = 0) => Number(v).toLocaleString(lang, { maximumFractionDigits: d });
   const unknown = t('Unknown', 'לא ידוע');
-  const crop = he ? raw.crop : (raw.cropNameEn || raw.crop);
-  const district = (r.districtKeys || []).map(k => districtLabels[k]?.[i] || k)[0] || r.district;
+  const crop = cropLabel(raw,lang);
+  const district = candidateRegionLabel(r.district,lang);
   const s = raw.solarResource, tr = raw.terrain, en = raw.environment, g = raw.gridProximity;
   const hits = raw.constraints?.hits || [], flags = hits.filter(h => h.level === 'overlap' || h.check === 'failed');
   const cs = raw.cropShade, rec = recommend(raw.category, cs);
@@ -37,7 +38,7 @@ export function candidatePanelHTML(r, lang) {
 
   // ---- header and at-a-glance facts
   const title = raw.screeningRank ? t(`Screening rank #${num(raw.screeningRank)}`, `דירוג סינון: מקום ${num(raw.screeningRank)}`) : t('Candidate field', 'חלקה מועמדת');
-  const sub = [crop, raw.areaDunam != null ? `${num(raw.areaDunam, 1)} ${t('dunam', 'דונם')}` : null, [r.locality, district].filter(Boolean).join(', ')].filter(Boolean).map(e).join(' · ');
+  const sub = [crop, raw.areaDunam != null ? `${formatDunam(raw.areaDunam,lang)} ${t('dunam', 'דונם')}` : null, [localityLabel(r,lang), district].filter(Boolean).join(', ')].filter(Boolean).map(e).join(' · ');
   const fact = (label, value, note) => `<div class="fact"><dt>${e(label)}</dt><dd>${value}${note ? `<span>${e(note)}</span>` : ''}</dd></div>`;
   const facts = [
     fact(t('Screening priority', 'עדיפות סינון'), BAND[raw.screeningPriority] ? e(BAND[raw.screeningPriority][i]) : unknown, raw.screeningScore != null ? `${t('score', 'ציון')} ${num(raw.screeningScore, 1)}/100` : null),
@@ -58,13 +59,13 @@ export function candidatePanelHTML(r, lang) {
   const sections = [
     sec(t('Why this rank', 'מה קובע את הדירוג'), raw.screeningScore != null ? `${num(raw.screeningScore, 1)}/100` : '', `${factors}<p class="note">${t('The score ranks fields by how complete and recent the evidence is. It is not a feasibility assessment.', 'הציון מדרג חלקות לפי שלמות הראיות ועדכניותן. הוא אינו בדיקת היתכנות.')}</p>`),
     sec(t('Ministry of Agriculture record', 'הרשומה במשרד החקלאות'), e(crop || unknown),
-      `<dl class="kv"><dt>${t('Crop', 'גידול')}</dt><dd>${e(crop || unknown)}</dd><dt>${t('Area', 'שטח')}</dt><dd>${raw.areaDunam != null ? `${e(num(raw.areaDunam, 1))} ${t('dunam', 'דונם')}` : unknown}</dd><dt>${t('Record updated', 'עדכון הרשומה')}</dt><dd>${e(recDate || unknown)}${raw.sourceRecordDatePrecision === 'year' ? ` (${t('year only', 'שנה בלבד')})` : ''}</dd></dl><p class="note">${t('Values as recorded by the Ministry. The update date is when the record changed, not a field visit.', 'הערכים כפי שנרשמו במשרד. תאריך העדכון הוא מועד שינוי הרשומה, לא ביקור בשטח.')}</p>${link(r.url, t('View source dataset', 'למערך נתוני המקור'))}`),
+      `<dl class="kv"><dt>${t('Crop', 'גידול')}</dt><dd>${e(crop || unknown)}</dd><dt>${t('Area', 'שטח')}</dt><dd>${raw.areaDunam != null ? `${e(formatDunam(raw.areaDunam,lang))} ${t('dunam', 'דונם')}` : unknown}</dd><dt>${t('Record updated', 'עדכון הרשומה')}</dt><dd>${e(recDate || unknown)}${raw.sourceRecordDatePrecision === 'year' ? ` (${t('year only', 'שנה בלבד')})` : ''}</dd></dl><p class="note">${t('Values as recorded by the Ministry. The update date is when the record changed, not a field visit.', 'הערכים כפי שנרשמו במשרד. תאריך העדכון הוא מועד שינוי הרשומה, לא ביקור בשטח.')}</p>${link(r.url, t('View source dataset', 'למערך נתוני המקור'))}`),
     sec(t('Planning constraints', 'מגבלות תכנוניות'), flags.length ? e(num(flags.length)) : e(t('None', 'אין')),
       `${hits.length ? `<ul class="hits">${hits.map(h => `<li>${e(kindLabel(h.kind, lang))}${h.name ? ' · ' + e(h.name) : ''}${h.shareOfParcel != null ? ` · ${(h.shareOfParcel * 100).toFixed(1)}%` : ''}${h.level === 'edge_contact' ? ` (${t('edge contact', 'נגיעה בשוליים')})` : ''}${h.level === 'crosses' ? ` (${t('crosses the field; the stream bed is excluded, its extent is to check', 'חוצה את החלקה; אפיק הנחל מוחרג, יש לבדוק את התחום')})` : ''}${h.status === 'proposed' ? ` — ${t('proposal in process', 'הצעה בהליך')}` : ''}</li>`).join('')}</ul>` : `<p>${t('None found in TAMA 1 or TAMA 1/26.', 'לא נמצאו בתמ״א 1 או בתמ״א 1/26.')}</p>`}<p class="note">${t('Fields in areas where TAMA 1/24 (s. 3.5.1) does not allow agrivoltaics are already excluded: reserves and parks, forests, coastal and landscape complexes, the coastal environment. Other overlaps are flags to check, not a ruling.', 'חלקות בשטחים שבהם תמ״א 1/24 (סעיף 3.5.1) אינה מתירה אגרו-וולטאיקה כבר הוחרגו: שמורות וגנים, יערות, מכלולי חוף ונוף, הסביבה החופית. חפיפות אחרות הן סימונים לבדיקה, לא הכרעה.')}${raw.constraints?.checkedAt ? ` ${t('Checked', 'נבדק')} ${e(fmtDay(raw.constraints.checkedAt, lang))}.` : ''}</p>`),
     sec(t('Crop compatibility', 'התאמת הגידול'), cs ? e((SHADE[cs.class] || SHADE.unknown)[i]) : unknown,
       `<p>${t('Fit of each concept variant for this crop:', 'התאמת כל חלופת קונספט לגידול זה:')}</p><ul class="hits">${['A', 'B', 'C', 'D', 'E'].map(k => `<li><strong>${k}. ${e(VARIANTS[k].name[i])}</strong>: ${e(fitLabel(rec.fits[k].fit, lang))}${k === rec.primary ? ' · ' + t('recommended', 'מומלץ') : ''}. ${e(rec.fits[k].why[i])}</li>`).join('')}</ul>${cs?.tallTrees ? `<p>${t('Mature trees of this crop can be taller than a 4.5 m structure: check pruning height.', 'עצים בוגרים מגידול זה עלולים להיות גבוהים ממבנה של 4.5 מ׳: יש לבדוק את גובה הגיזום.')}</p>` : ''}<p class="note">${t('Shade classes summarise published evidence, mostly from temperate climates and shade-cloth trials; they are not a yield prediction for this field.', 'סיווגי הצל מסכמים ראיות שפורסמו, בעיקר מאקלים ממוזג ומניסויי רשתות הצללה; אין הם תחזית יבול לחלקה זו.')}${cs?.sources?.length ? ' ' + t('Sources', 'מקורות') + ': ' + e(cs.sources.map(x => CITE[x] || x).join('; ')) + '.' : ''}</p>`),
     sec(t('Solar resource', 'משאב סולארי'), s ? `${e(num(s.pvoutKwhPerKwpYear))} ${t('kWh/kWp', 'קוט״ש לקילוואט שיא')}` : unknown,
-      s ? `<p>${t('Annual output of a 1 kWp reference system at the optimal fixed tilt', 'תפוקה שנתית של מערכת ייחוס של 1 קילוואט שיא בזווית קבועה אופטימלית')} (${e(s.optimalTiltDeg)}°), ${t('averaged over about 5 km', 'בממוצע על פני כ-5 ק״מ')}.</p><p class="note">${t('Describes the area’s sunshine, not the yield of an agrivoltaic design.', 'מתאר את הקרינה באזור, לא את התפוקה של מערכת אגרו-וולטאית.')}</p>` : `<p>${unknown}</p>`),
+      s ? `<p>${t('Annual output of a 1 kWp reference system at the optimal fixed tilt', 'תפוקה שנתית של מערכת ייחוס של 1 קילוואט שיא בזווית קבועה אופטימלית')} (${e(s.optimalTiltDeg)}°), ${t('averaged over about 5 km', 'בממוצע על פני כ-5 ק״מ')}.</p><p class="note">${t('This is the area’s fixed-tilt solar resource. The design page separately estimates yield for the selected layout and tilt, so its kWh/kWp value can differ.', 'זהו משאב השמש האזורי בהטיה קבועה. בדף התכנון מוערכת בנפרד התפוקה לפריסה ולזווית שנבחרו, ולכן ערך הקוט״ש לקילוואט שיא עשוי להיות שונה.')}</p>` : `<p>${unknown}</p>`),
     sec(t('Terrain', 'טופוגרפיה'), tr ? `${e(tr.slopeMeanDeg)}°` : unknown,
       tr ? `<dl class="kv"><dt>${t('Mean slope', 'שיפוע ממוצע')}</dt><dd>${e(tr.slopeMeanDeg)}°</dd><dt>${t('Steepest 10% of the field', '10% התלולים ביותר')}</dt><dd>${e(tr.slopeP90Deg)}°</dd><dt>${t('Steeper than 10%', 'תלול מ-10%')}</dt><dd>${Math.round(tr.shareOver10Pct * 100)}%</dd><dt>${t('North-facing', 'פונה צפונה')}</dt><dd>${Math.round(tr.northFacingShare * 100)}%</dd><dt>${t('Elevation', 'גובה')}</dt><dd>${e(num(tr.elevationMeanM))} ${t('m', 'מ׳')}</dd></dl><p class="note">${t('Steep or north-facing ground usually makes mounting harder and output lower.', 'קרקע תלולה או פונה צפונה מקשה בדרך כלל על ההתקנה ומפחיתה תפוקה.')}</p>` : `<p>${unknown}</p>`),
     sec(t('Environmental sensitivity', 'רגישות סביבתית'), en?.sensitivityLevel ? `${e(en.sensitivityLevel)} — ${e(LEVELS[en.sensitivityLevel]?.[he ? 2 : 1])}` : unknown,
@@ -87,7 +88,7 @@ export function candidatePanelHTML(r, lang) {
   return `<span class="tag">${t('Candidate field', 'חלקה מועמדת')}</span><h2 id="detail-title">${e(title)}</h2><p class="detail-sub">${sub}</p>
   <dl class="glance">${facts}</dl>
   <p class="glance-note">${t('A screening result, not an approved or feasible project. Only the priority comes from the ranking; the other facts are information.', 'תוצאת סינון, לא פרויקט מאושר או בר-ביצוע. רק העדיפות נובעת מהדירוג; שאר הנתונים הם מידע.')}</p>
-  <p class="design-link"><a href="./design/?id=${encodeURIComponent(r.id)}&lang=${lang}">${t('Concept designs: three agrivoltaic layouts for this field', 'תכנוני קונספט: שלוש פריסות אגרו-וולטאיות לחלקה זו')} ↗</a></p>
+  <p class="design-link"><a href="./design/?id=${encodeURIComponent(r.id)}&lang=${lang}">${t('Concept designs: five agrivoltaic layouts for this field', 'תכנוני קונספט: חמש פריסות אגרו-וולטאיות לחלקה זו')} ↗</a></p>
   ${sections}
   <section class="credits" aria-labelledby="credits-title"><h3 id="credits-title">${t('Sources and notices', 'מקורות והבהרות')}</h3><ul>${credits.map(c => `<li>${e(c)}</li>`).join('')}</ul><p>${e(notice)}</p></section>`;
 }

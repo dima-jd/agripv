@@ -40,7 +40,7 @@
     "source": "OpenStreetMap contributors (ODbL); aggregate figures only"
   },
   "counts": {
-    "projects": 9,
+    "projects": 20,
     "plans": 117,
     "candidates": 500,
     "industrial": 175,
@@ -105,5 +105,7 @@
     "agripv": "Screening shortlist from official agricultural parcel data; not a permit, grid, engineering, agronomic or investment recommendation.",
     "industrial": "Authority polygons visualize official municipal aggregates and are not industrial-building or roof footprints.",
     "public": "Survey of Israel copyright; based on estimates and analyses; not for commercial use."
-  }
+  },
+  "latestTargetedProjectEvidenceReviewAt": "2026-12-13",
+  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and Southern Arava research facility; added 11 source-bounded records. The dataset-wide reviewedAt value is unchanged because other claims were not re-verified."
 }

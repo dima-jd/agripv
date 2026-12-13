@@ -9,8 +9,8 @@ const {stageClaim,normalizeDataset}=await import('data:text/javascript;base64,'+
 const get=slug=>projects.find(p=>p.slug===slug);
 const evidence=(project,property)=>project.claims.find(claim=>claim.property===property);
 
-test('the raw published payload and reader contain the same seventeen published projects',()=>{
-  assert.equal(projects.length,17);
+test('the raw published payload and reader contain the same eighteen published projects',()=>{
+  assert.equal(projects.length,18);
   assert.equal(provenance.counts.projects,projects.length);
   assert.ok(!Object.hasOwn(provenance.counts,'projectsPendingReview'));
   const normalized=normalizeDataset('projects',projectPayload);
@@ -62,7 +62,7 @@ test('Southern Arava keeps its published January history and August evidence',()
 });
 
 test('promoted records preserve historical stages, location limits and capacity scope',()=>{
-  const expected={'revadim':'operational','alumim':'construction','beit-nir':'planning','kfar-masaryk':'planning','bar-ilan-research':'research_pilot','kafr-qara-regace':'research_pilot','powergen-gesher-haziv-eilon':'announced','nofar-shokeda':'announced'};
+  const expected={'revadim':'operational','alumim':'construction','hagoshrim':'construction','beit-nir':'planning','kfar-masaryk':'planning','bar-ilan-research':'research_pilot','kafr-qara-regace':'research_pilot','powergen-gesher-haziv-eilon':'announced','nofar-shokeda':'announced'};
   for(const [slug,stage] of Object.entries(expected)){
     const p=get(slug);
     assert.equal(stageClaim(p).value.code,stage);
@@ -70,7 +70,7 @@ test('promoted records preserve historical stages, location limits and capacity 
     assert.equal(p.site.centroid,null);
     assert.equal(p.audit.approvedByRole,null);
   }
-  for(const slug of ['gesher','hagoshrim','yotvata-ardom-planning']) assert.equal(get(slug),undefined);
+  for(const slug of ['gesher','yotvata-ardom-planning']) assert.equal(get(slug),undefined);
   for(const slug of ['beit-nir','kfar-masaryk','powergen-gesher-haziv-eilon','nofar-shokeda']) assert.equal(evidence(get(slug),'installation_capacity_storage'),undefined);
   assert.equal(evidence(get('kafr-qara-regace'),'installation_capacity_storage').value.capacity.value,12.6);
   assert.equal(evidence(get('bar-ilan-research'),'installation_capacity_storage').value.capacity.value,60);

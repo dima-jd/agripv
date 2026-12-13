@@ -49,8 +49,7 @@
     "storage": 32,
     "constraints": 4745,
     "environment": 671,
-    "water": 515,
-    "projectsPendingReview": 11
+    "water": 515
   },
   "assembledAt": "2026-11-24T19:53:19.172Z",
   "potentialSources": [
@@ -108,5 +107,5 @@
     "public": "Survey of Israel copyright; based on estimates and analyses; not for commercial use."
   },
   "latestTargetedProjectEvidenceReviewAt": "2026-12-13",
-  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and Southern Arava research facility. Eleven additional source-checked records are drafts pending editorial review and are excluded from public project counts. The dataset-wide reviewedAt value is unchanged."
+  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and the Southern Arava research facility. The dataset-wide reviewedAt value is unchanged."
 }

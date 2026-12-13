@@ -75,5 +75,6 @@ export function cropLabel(raw,lang){
 }
 export const formatDunam=(value,lang)=> Number(value).toLocaleString(lang==='he'?'he-IL':'en-GB',{minimumFractionDigits:1,maximumFractionDigits:1});
 export function layerDependencies(layer){
- return [layer,...(layer==='projects'?['outcomes']:layer==='plans'?['spatial']:['industrial','public'].includes(layer)?['potential']:[])];
+ if (layer==='public'||layer==='industrial') return [];
+ return [layer,...(layer==='projects'?['outcomes']:layer==='plans'?['spatial']:[])];
 }

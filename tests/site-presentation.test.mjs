@@ -42,7 +42,8 @@ test('heavy evidence layers are loaded only when relevant',()=>{
   assert.deepEqual(layerDependencies('projects'),['projects','outcomes']);
   assert.deepEqual(layerDependencies('plans'),['plans','spatial']);
   assert.deepEqual(layerDependencies('candidates'),['candidates']);
-  assert.deepEqual(layerDependencies('public'),['public','potential']);
+  assert.deepEqual(layerDependencies('public'),[]);
+  assert.deepEqual(layerDependencies('industrial'),[]);
   assert.match(text('map.js'),/\['provenance',\.\.\.layerDependencies\(layer\)\]/);
 });
 test('the mobile menu handler opens no more than one menu',()=>{

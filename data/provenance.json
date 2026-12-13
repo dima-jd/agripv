@@ -43,8 +43,6 @@
     "projects": 18,
     "plans": 117,
     "candidates": 500,
-    "industrial": 175,
-    "public": 18184,
     "pvplans": 153,
     "storage": 32,
     "constraints": 4745,
@@ -61,7 +59,7 @@
       "url": "https://www.govmap.gov.il/sites/energy/index.html?x=219558&y=631558&z=10&map=solar_panels",
       "accessedAt": "2026-08-31",
       "dataCurrentTo": "2025",
-      "rightsNote": "Public-space geometry is mirrored from the official GovMap application endpoint with source attribution and the source's non-commercial-use restriction."
+      "rightsNote": "Survey of Israel / GovMap source; link only in this repository. Commercial use requires separate written authorization; raw-file redistribution was not established."
     },
     {
       "sourceId": "source-moag-agricultural-parcels-2026",
@@ -77,9 +75,9 @@
       "title": "Industrial rooftop solar potential by local authority",
       "publisher": "Israel Ministry of Energy and Infrastructure / Survey of Israel",
       "sourceType": "official_download_and_boundary_join",
-      "url": "https://www.govmap.gov.il/sites/energy/all_energy_tbl.zip",
+      "url": "https://www.govmap.gov.il/sites/energy/index.html?x=219558&y=631558&z=10&map=solar_panels",
       "accessedAt": "2026-08-31",
-      "rightsNote": "Official authority-level industrial aggregates joined to official jurisdiction boundaries; these are not roof footprints."
+      "rightsNote": "Survey of Israel / GovMap source; link only in this repository. Commercial use requires separate written authorization; raw-file redistribution was not established."
     },
     {
       "sourceId": "source-energy-ministry-solar-map-release-2025",
@@ -103,9 +101,13 @@
   ],
   "rightsAndLimits": {
     "agripv": "Screening shortlist from official agricultural parcel data; not a permit, grid, engineering, agronomic or investment recommendation.",
-    "industrial": "Authority polygons visualize official municipal aggregates and are not industrial-building or roof footprints.",
-    "public": "Survey of Israel copyright; based on estimates and analyses; not for commercial use."
+    "industrial": "Survey of Israel / GovMap source; link only in this repository. Commercial use requires separate written authorization; raw-file redistribution was not established.",
+    "public": "Survey of Israel / GovMap source; link only in this repository. Commercial use requires separate written authorization; raw-file redistribution was not established."
   },
   "latestTargetedProjectEvidenceReviewAt": "2026-12-13",
-  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and the Southern Arava research facility. The dataset-wide reviewedAt value is unchanged."
+  "latestTargetedProjectEvidenceReviewScope": "Reviewed Beit HaEmek, southern Eilot, Moshav Yesha and the Southern Arava research facility. The dataset-wide reviewedAt value is unchanged.",
+  "govMapPublication": {
+    "public": "link_only",
+    "industrial": "link_only"
+  }
 }

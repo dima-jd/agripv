@@ -46,6 +46,18 @@ export const CROP_EVIDENCE = {
     he: 'דרום הארץ, שלושה קיצים (פורסם ב-2005): מסכי הצללה מחזירי אור של 30% ו-60% מעל מטע אשכוליות מסחרי. ההצללה לא הורידה את יבול הפרי באופן מובהק, והיבול הכולל וגודל הפרי כמעט לא השתנו.',
     source: { url: 'https://doi.org/10.1016/j.scienta.2005.06.004', en: 'Cohen et al., Scientia Horticulturae 107, 2005', he: 'כהן ואחרים, Scientia Horticulturae 107, ‏2005' },
   },
+  'עינבי מאכל שלחין ובעל': {
+    kind: 'pv',
+    en: 'Ma’ale Gilboa, 2024 harvest: table grapes under fixed solar panels against open rows. Vines under panels gave 5.3 kg each (panels along the rows) and 3.9 kg (across the rows), against 7.5 and 7.1 kg in the open rows, but the authors found no statistically significant difference because the field varied so much. One preliminary harvest.',
+    he: 'מעלה גלבוע, בציר 2024: ענבי מאכל תחת פאנלים סולאריים קבועים לעומת שורות גלויות. גפנים תחת פאנלים נתנו 5.3 ק״ג לגפן (פאנלים לאורך השורות) ו-3.9 ק״ג (לרוחב השורות), לעומת 7.5 ו-7.1 ק״ג בשורות הגלויות, אך החוקרים לא מצאו הבדל מובהק סטטיסטית בגלל השונות הגדולה בשדה. בציר ראשוני אחד.',
+    source: { url: 'https://magazine.isees.org.il/wp-content/uploads/2025/07/EE-Summer2025-p15-17.pdf', en: 'Bar-Yosef et al., Ecology & Environment, summer 2025, Table 2', he: 'בר-יוסף ואחרים, אקולוגיה וסביבה, קיץ 2025, טבלה 2' },
+  },
+  'אור': {
+    kind: 'net',
+    en: 'Volcani Center, 2007–2012: Orri mandarin trees under four coloured shade nets (13% to 25% shade) against uncovered trees. Over six years the netted trees carried 521 to 610 fruit each against 433 uncovered, and the authors report that yield followed fruit number.',
+    he: 'מכון וולקני, 2007–2012: עצי מנדרינה אורי תחת ארבע רשתות הצללה צבעוניות (13% עד 25% הצללה) לעומת עצים גלויים. במשך שש שנים נשאו העצים ברשת 521 עד 610 פירות לעץ לעומת 433 בגלוי, והחוקרים מדווחים שהיבול הלך בעקבות מספר הפירות.',
+    source: { url: 'https://doi.org/10.17660/ActaHortic.2020.1268.34', en: 'Dovjek et al., Acta Horticulturae 1268, 2020, pp. 265–270', he: 'דובייק ואחרים, Acta Horticulturae 1268, ‏2020, עמ׳ 265–270' },
+  },
 };
 
 export const cropEvidence = crop => (crop && Object.hasOwn(CROP_EVIDENCE, crop)) ? CROP_EVIDENCE[crop] : null;

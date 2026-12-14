@@ -4,6 +4,7 @@ import { VARIANTS, MODULE, SETBACK, PAD, COVER_MAX, toLocal, layout, sectionOf, 
 import { planSVG, sectionSVG } from './draw.js';
 import { recommend, fitLabel } from './recommend.js';
 import { controls, clampSettings, yieldFor, PARAM } from './settings.js';
+import { explainSection } from './explain.js';
 const SHADE = { tolerant: ['Tolerates moderate shade', 'עמיד לצל מתון'], moderate: ['Some yield loss under shade', 'אובדן יבול מסוים בצל'], sensitive: ['Shade-sensitive', 'רגיש לצל'], unknown: ['Not enough evidence', 'אין די ראיות'] };
 const CITE = { laub2022: 'Laub et al. 2022, Agron. Sustain. Dev.', schweiger2023: 'Schweiger et al. 2023, Plants People Planet', pataczek2023: 'Pataczek et al. 2023, Physiol. Plant.', fraunhofer2017: 'Fraunhofer ISE 2017, Heggelbach trial' };
 
@@ -118,6 +119,7 @@ function render() {
         <li>${t('Mapped HV line (≥110 kV)', 'קו מתח עליון ממופה (≥110 ק״ו)')}: <strong>${g ? e(LANES.BANDS[g.hvLineBand]?.[lang === 'he' ? 1 : 0]) : t('unknown', 'לא ידוע')}</strong> · ${t('substation', 'תחנת משנה')}: <strong>${g ? e(LANES.BANDS[g.substationBand]?.[lang === 'he' ? 1 : 0]) : t('unknown', 'לא ידוע')}</strong></li>
       </ul><p class="d-note">${t('Distances to mapped infrastructure only (OpenStreetMap). This says nothing about available capacity and is not a connection offer, reservation or approval; the voltage level and point of connection are set by the network operator.', 'מרחקים לתשתית ממופה בלבד (OpenStreetMap). אין בכך מידע על קיבולת פנויה, ואין זו הצעת חיבור, שריון או אישור; מתח החיבור ונקודת החיבור נקבעים על ידי מפעיל הרשת.')}</p></section>
     </div>
+    ${explainSection({ v, L, F, sec, comp, p, rec, lang, t, num, mwh })}
     <details class="assumptions"><summary>${t('Assumptions and limits', 'הנחות ומגבלות')}</summary><ul>
       <li>${t('Layout: rows clipped to the field outline with a', 'פריסה: שורות בתוך גבול החלקה, עם')} ${SETBACK} ${t('m access strip; a control plot of 2% of the cultivated area (at least 1 dunam, TAMA 1/24 s. 3.2.5) and a', 'מ׳ רצועת גישה; חלקת ביקורת של 2% מהשטח המעובד (לפחות דונם, תמ״א 1/24 סעיף 3.2.5) ו')} ${PAD.w} × ${PAD.d} ${t('m equipment pad are kept free of panels.', 'מ׳ משטח ציוד ללא פאנלים.')}</li>
       <li>${t('Panel cover is the panels’ horizontal projection (trackers at their flattest) over the cultivated area, which excludes the access strip, the control plot and the pad.', 'כיסוי הפאנלים הוא ההיטל האופקי של הפאנלים (עוקבים במצבם המאוזן ביותר) ביחס לשטח המעובד, ללא רצועת הגישה, חלקת הביקורת ומשטח הציוד.')}</li>

@@ -9,7 +9,7 @@ const sources = new Map(registry.sources.map(s=>[s.sourceId,s]));
 const expected = {
   revadim:'parcel',alumim:'parcel','beit-nir':'parcel','kfar-masaryk':'parcel',hagoshrim:'parcel',
   'bar-ilan-research':'approximate','kafr-qara-regace':'locality','nofar-shokeda':'locality',
-  'powergen-gesher-haziv-eilon':null
+  'powergen-gesher-haziv-eilon':null,eyal:null
 };
 const bySlug = slug=>records.find(r=>r.id==='project-'+slug);
 const withinRing = ([x,y],ring)=>ring.slice(1).reduce((inside,[bx,by],i)=>{

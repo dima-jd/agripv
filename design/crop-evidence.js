@@ -28,6 +28,24 @@ export const CROP_EVIDENCE = {
     he: 'קיבוץ ברעם, חמש עונות (דווח ב-2009): רשתות הצללה צבעוניות מעל תפוחים. גולדן דלישס תחת רשת פנינה של 30% נתן כ-20 טון להקטר בשנה יותר מעצים גלויים; הרשתות השחורות והאפורות נתנו את התוצאות החלשות ביותר.',
     source: { url: 'https://israelagri.com/colored-shade-nets-for-improved-apple-quality-and-yield/', en: 'Israel Agriculture, “Colored shade nets for improved apple quality and yield” (Volcani Center and Northern R&D)', he: 'Israel Agriculture, ‏“Colored shade nets for improved apple quality and yield” (מכון וולקני ומו״פ צפון)' },
   },
+  'מנגו': {
+    kind: 'net',
+    en: 'MIGAL and Northern R&D, Moshav Yardena, 2025 season: shade nets from April to harvest over David and Keitt mangoes. Every net gave more fruit per tree than uncovered trees; the best was the 30% net, 57.8 kg per tree for David against 46.5 kg. One season, and the report does not say whether the yield differences were statistically significant.',
+    he: 'מיגל ומו״פ צפון, מושב ירדנה, עונת 2025: רשתות הצללה מאפריל ועד הקטיף מעל מנגו מזני דוד וקיט. כל הרשתות נתנו יותר פרי לעץ מהעצים הגלויים; הטובה ביותר הייתה רשת 30%, עם 57.8 ק״ג לעץ בזן דוד לעומת 46.5 ק״ג. עונה אחת, והדוח אינו מציין אם הפערים ביבול מובהקים סטטיסטית.',
+    source: { url: 'https://zemachtech.co.il/wp-content/uploads/2026/03/%D7%9C%D7%9E%D7%92%D7%93%D7%9C%D7%99%D7%9D_%D7%A1%D7%95%D7%A4%D7%99-%D7%94%D7%A6%D7%A2%D7%95%D7%AA-%D7%9E%D7%97%D7%A7%D7%A8-%D7%9C%D7%A9%D7%95%D7%9C%D7%97%D7%9F-%D7%94%D7%9E%D7%A0%D7%92%D7%95-%D7%9C-2026_%D7%A0%D7%91%D7%95%D7%AA.pdf#page=31', en: 'Galpaz, mango growers’ research proposals 2026, pp. 31–32', he: 'גלפז, הצעות מחקר לשולחן המנגו 2026, עמ׳ 31–32' },
+  },
+  'רימון': {
+    kind: 'net',
+    en: 'Southern Arava R&D and the Volcani Center, 2012: 40% and 24% shade nets over four pomegranate varieties from fruit set. The 40% net almost stopped sunburn and the 24% net about halved it. Fruit weight and aril size did not change significantly; Emek fruit under nets had more aril browning.',
+    he: 'מו״פ ערבה דרומית ומכון וולקני, 2012: רשתות הצללה של 40% ו-24% מעל ארבעה זני רימון מחנטה. רשת 40% כמעט מנעה צריבת שמש ורשת 24% הורידה אותה בכמחצית. משקל הפרי וגודל הגרגרים לא השתנו באופן מובהק; בזן עמק ברשת היו יותר השחמות גרגרים.',
+    source: { url: 'https://aravard.org.il/wp-content/uploads/2013/10/pom-net-2012.pdf#page=15', en: 'Southern Arava R&D, pomegranate shade-net report, 2012', he: 'מו״פ ערבה דרומית, דוח רשתות הצללה ברימון, 2012' },
+  },
+  'אשכולית לבנה': {
+    kind: 'net',
+    en: 'Southern Israel, three summers (published 2005): reflective 30% and 60% shade screens over a commercial grapefruit grove. Shading did not significantly reduce fruit yield, and total yield and fruit size were little affected.',
+    he: 'דרום הארץ, שלושה קיצים (פורסם ב-2005): מסכי הצללה מחזירי אור של 30% ו-60% מעל מטע אשכוליות מסחרי. ההצללה לא הורידה את יבול הפרי באופן מובהק, והיבול הכולל וגודל הפרי כמעט לא השתנו.',
+    source: { url: 'https://doi.org/10.1016/j.scienta.2005.06.004', en: 'Cohen et al., Scientia Horticulturae 107, 2005', he: 'כהן ואחרים, Scientia Horticulturae 107, ‏2005' },
+  },
 };
 
 export const cropEvidence = crop => (crop && Object.hasOwn(CROP_EVIDENCE, crop)) ? CROP_EVIDENCE[crop] : null;

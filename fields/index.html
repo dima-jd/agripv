@@ -6,6 +6,9 @@
 <title>Every Farm Field — AgriPV Israel</title>
 <meta name="description" content="Every agricultural parcel in Israel's Ministry of Agriculture register, with its SPFI screening status, reasons and rank. Preliminary research, not a feasibility assessment.">
 <link rel="canonical" href="https://agripv.spfi.co.il/fields/">
+<link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/fields/">
+<link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/fields/?lang=he">
+<link rel="alternate" hreflang="x-default" href="https://agripv.spfi.co.il/fields/">
 <link rel="icon" href="../favicon.svg">
 <meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="website"><meta property="og:title" content="Every farm field in Israel — AgriPV Israel"><meta property="og:description" content="200,257 agricultural parcels with their screening status, reasons and rank. Preliminary research by SPFI using Ministry of Agriculture data."><meta property="og:url" content="https://agripv.spfi.co.il/fields/"><meta name="twitter:card" content="summary">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -164,10 +167,19 @@ function renderLegend() {
   const row = k => `<div><span class="sw" style="background:${COLORS[k]}"></span><span>${e(t.status[k])}</span><span class="n">${c[k] != null ? c[k].toLocaleString(lang) : ''}</span></div>`;
   document.getElementById('legend').innerHTML = LEGEND_GROUPS.map(([g, keys]) => `<div class="lg"><p class="lg-title">${e(t.legendGroups[g])}</p>${keys.map(row).join('')}</div>`).join('');
 }
+function syncHead() { // language-specific canonical, description and URL, so the Hebrew view is its own page
+  const he = lang === 'he', pageURL = 'https://agripv.spfi.co.il/fields/' + (he ? '?lang=he' : ''), q = sel => document.querySelector?.(sel);
+  const canon = q('link[rel=canonical]'), og = q('meta[property="og:url"]'), desc = q('meta[name=description]');
+  if (canon) canon.href = pageURL; if (og) og.content = pageURL;
+  if (desc) desc.content = he ? 'כל החלקות החקלאיות ברישום משרד החקלאות, עם סטטוס הסינון של SPFI, הסיבות והדירוג. מחקר ראשוני, לא בדיקת היתכנות.' : "Every agricultural parcel in Israel's Ministry of Agriculture register, with its SPFI screening status, reasons and rank. Preliminary research, not a feasibility assessment.";
+  if (typeof history === 'undefined' || !history.replaceState) return;
+  const u = new URL(location.href); if (he) u.searchParams.set('lang', 'he'); else u.searchParams.delete('lang'); if (u.href !== location.href) history.replaceState(null, '', u);
+}
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(n => n.textContent = T[lang][n.dataset.t]);
   document.title = T[lang].pageTitle;
+  syncHead();
   document.getElementById('back-map').href = '../?lang=' + lang; document.getElementById('to-spfi').href = 'https://spfi.co.il/' + lang + '/';
   document.getElementById('lang').textContent = T[lang].lang;
   document.getElementById('meta').textContent = meta ? T[lang].meta(meta) : '';

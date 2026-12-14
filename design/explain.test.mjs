@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import { VARIANTS, toLocal, layout, sectionOf, components } from './layout.js';
 import { recommend } from './recommend.js';
 import { clampSettings, yieldFor } from './settings.js';
-import { explainSection, areas, emberType, irrigated, SOURCES } from './explain.js';
+import { explainSection, areas, emberType, irrigated, SOURCES, evidenceLadder } from './explain.js';
 import { cropKind } from './illustrate.js';
 
 const data = JSON.parse(fs.readFileSync(new URL('../data/candidates.json', import.meta.url)));
@@ -84,4 +84,25 @@ test('Israeli crop results appear only for crops with a checked source', async (
   }
   const { html } = render({ ...data.features[0].properties, crop: 'חיטה לתחמיץ' }, data.features[0].geometry, 'A', 'he');
   assert.doesNotMatch(html, /ex-israel/, 'silage wheat gets no grain-wheat line');
+});
+
+test('evidence rows say nothing was measured on the field before any figure', () => {
+  for (const lang of ['en', 'he']) {
+    const html = evidenceLadder({ crop: 'תפוחי אדמה' }, lang);
+    assert.match(html, lang === 'en' ? /Measured on this field<\/dt><dd>Nothing published/ : /נמדד בחלקה זו<\/dt><dd>לא פורסם דבר/);
+    assert.match(html, lang === 'en' ? /No Israeli result for this crop on file/ : /אין בידינו תוצאה מישראל/);
+    assert.match(html, lang === 'en' ? /Crop yield is not modelled/ : /יבול הגידול אינו מחושב/);
+  }
+  assert.match(evidenceLadder({ crop: 'חיטה לגרעינים' }, 'en'), /One solar-panel trial for this crop/);
+  assert.match(evidenceLadder({ crop: 'אבוקדו' }, 'en'), /shade-net trial for this crop \(nets, not panels\)/);
+});
+
+test('land use shows the cultivated share and the share under panels with one denominator', () => {
+  const p = data.features.find(f => f.properties.crop && /גד"ש|גידולי שדה/.test(f.properties.category || ''));
+  const { html, F, L } = render(p.properties, p.geometry, 'A', 'en');
+  const A = areas(F, 'A', L);
+  assert.ok(!html.includes('Field kept in farming'));
+  assert.ok(!/Keeps farming about/.test(html));
+  assert.match(html, new RegExp(`Field still cultivated, including under the panels</span>.*?<b>${Math.round(A.an / F.fieldArea * 100)}%</b>`, 's'));
+  assert.match(html, /Both bars are shares of the whole field/);
 });

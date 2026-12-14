@@ -28,7 +28,7 @@ export function recommend(category, shade) {
     return { primary: 'C', fits: f };
   }
   if (cls === 'moderate') {
-    f.A = { fit: 'good', why: ['Up to 30% cover. Trials report losses around 18–19% for cereals and potatoes under such systems; more energy per dunam.', 'עד 30% כיסוי. ניסויים מדווחים על אובדן של כ-18–19% בדגנים ובתפוחי אדמה תחת מערכות כאלה; יותר אנרגיה לדונם.'] };
+    f.A = { fit: 'good', why: ['Up to 30% cover. Trials outside Israel, mostly in Europe, report losses of around 18–19% for cereals and potatoes under such systems; that is not a figure for this field. More energy per dunam.', 'עד 30% כיסוי. ניסויים מחוץ לישראל, בעיקר באירופה, מדווחים על אובדן של כ-18–19% בדגנים ובתפוחי אדמה תחת מערכות כאלה; זה אינו נתון לחלקה זו. יותר אנרגיה לדונם.'] };
     f.C = { fit: 'good', why: ['About 3% cover: less shade on the crop, less energy per dunam.', 'כ-3% כיסוי: פחות צל על הגידול, פחות אנרגיה לדונם.'] };
     f.D = { fit: 'possible', why: ['Shade moves with the trackers; poles on a grid leave lanes for machinery.', 'הצל נע עם העוקבים; העמודים ברשת משאירים מעברים למיכון.'] };
     f.E = { fit: 'poor', why: ['Cereals and tubers are not greenhouse crops.', 'דגנים ופקעות אינם גידולי חממה.'] };

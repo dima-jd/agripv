@@ -19,6 +19,19 @@ const WATER = {
 };
 export const irrigated = waterType => Object.hasOwn(WATER, waterType || '');
 
+/** What is known about this crop on this field, in three labelled rows: measured here, measured elsewhere, modelled.
+ *  Nothing has been measured on a candidate field, so the first row always says so before any figure. */
+export function evidenceLadder(p, lang) {
+  const he = lang === 'he', t = (a, b) => he ? b : a, ev = cropEvidence(p?.crop);
+  const rows = [
+    [t('Measured on this field', 'נמדד בחלקה זו'), t('Nothing published. Yield under any of these layouts is unknown.', 'לא פורסם דבר. היבול תחת כל אחת מהפריסות אינו ידוע.')],
+    [t('Measured elsewhere in Israel', 'נמדד במקום אחר בישראל'), ev ? (ev.kind === 'net' ? t('One shade-net trial for this crop (nets, not panels); see “Israeli results for this crop” below.', 'ניסוי רשתות הצללה אחד לגידול זה (רשתות, לא פאנלים); ראו ״תוצאות מישראל לגידול זה״ למטה.') : t('One solar-panel trial for this crop; see “Israeli results for this crop” below.', 'ניסוי פאנלים סולאריים אחד לגידול זה; ראו ״תוצאות מישראל לגידול זה״ למטה.')) : t('No Israeli result for this crop on file.', 'אין בידינו תוצאה מישראל לגידול זה.')],
+    [t('Measured abroad', 'נמדד בחו״ל'), t('The crop-fit rating uses published shade studies, mostly from Europe and shade-cloth trials.', 'דירוג ההתאמה לגידול מבוסס על מחקרי צל שפורסמו, בעיקר מאירופה ומניסויי רשתות הצללה.')],
+    [t('Modelled on this page', 'מחושב בעמוד זה'), t('Layout, panel cover and electricity output. Crop yield is not modelled.', 'פריסה, כיסוי פאנלים ותפוקת חשמל. יבול הגידול אינו מחושב.')],
+  ];
+  return `<dl class="ev-ladder">${rows.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>`;
+}
+
 /** Ember's category for a variant: overhead (A, B, D), interspaced (C), or none (E greenhouse). */
 export const emberType = key => key === 'C' ? 'interspaced' : key === 'E' ? null : 'overhead';
 
@@ -63,7 +76,7 @@ export function explainSection(ctx) {
     const V = VARIANTS[key], s = key === k ? sec : sectionOf(V);
     const pitch = key === k ? L.pitch : V.greenhouse ? V.span : (V.pitch ?? Math.ceil(s.depth / COVER_MAX * 10) / 10);
     const svg = variantScene(V, s, pitch, { kind, thumb: true, width: 220, t, rtl });
-    return `<li class="sys${key === k ? ' cur' : ''}"><span class="sys-key">${key}</span>${svg}<span class="sys-name">${e(V.name[i])}</span><span class="fit fit-${rec.fits[key].fit}">${e({ good: t('Suits', 'מתאים'), possible: t('Possible', 'אפשרי'), poor: t('Not recommended', 'לא מומלץ') }[rec.fits[key].fit])}${key === rec.primary ? ' · ' + t('recommended', 'מומלץ') : ''}</span></li>`;
+    return `<li class="sys${key === k ? ' cur' : ''}"><span class="sys-key">${key}</span>${svg}<span class="sys-name">${e(V.name[i])}</span><span class="fit fit-${rec.fits[key].fit}">${e({ good: t('Suits', 'מתאים'), possible: t('Possible', 'אפשרי'), poor: t('Not recommended', 'לא מומלץ') }[rec.fits[key].fit])}${key === rec.primary ? ' · ' + t('first to consider', 'ראשון לבחינה') : ''}</span></li>`;
   }).join('');
   const why = rec.fits[k].why[i];
 
@@ -84,7 +97,7 @@ export function explainSection(ctx) {
   const scene = variantScene(v, sec, L.pitch, { kind, labels: true, t, rtl, width: 660 });
 
   // 3. land use, with Ember's figures for the matching type
-  const keep = (1 - F.underPanels / F.fieldArea) * 100;
+  const farmed = A.an / F.fieldArea * 100, shaded = F.underPanels / F.fieldArea * 100;
   const et = emberType(k);
   const ember = et === 'overhead'
     ? `<div class="eq"><span class="eq-solar"><b>63%</b>${t('of a solar farm’s electricity on the same area', 'מהחשמל של חווה סולארית באותו שטח')}</span><span class="eq-op">+</span><span class="eq-crop"><b>${t('crops', 'גידולים')}</b>${t('kept on the same land', 'נשארים באותה קרקע')}</span><span class="eq-op">=</span><span class="eq-total"><b>${t('up to 178%', 'עד 178%')}</b>${t('land-use efficiency', 'יעילות שימוש בקרקע')}</span></div><p class="d-note">${t('Ember’s estimate for overhead agri-PV in Central Europe: 170–180% for berries, fruits and fruity vegetables. 100% means the land used for one purpose only.', 'ההערכה של Ember לאגרו-וולטאיקה עילית במרכז אירופה: 170–180% לפירות יער, פירות וירקות פרי. 100% פירושו קרקע המשמשת למטרה אחת בלבד.')}</p>`
@@ -92,10 +105,10 @@ export function explainSection(ctx) {
       ? `<div class="eq"><span class="eq-solar"><b>25%</b>${t('of a solar farm’s electricity on the same area', 'מהחשמל של חווה סולארית באותו שטח')}</span><span class="eq-op">+</span><span class="eq-crop"><b>${t('crops', 'גידולים')}</b>${t('in the lanes between rows', 'במעברים בין השורות')}</span><span class="eq-op">=</span><span class="eq-total"><b>110–130%</b>${t('land-use efficiency', 'יעילות שימוש בקרקע')}</span></div><p class="d-note">${t('Ember’s estimate for interspaced (vertical) agri-PV in Central Europe, for root vegetables, cereals and forages; maize, the least shade-tolerant crop, reaches 104%. 100% means the land used for one purpose only.', 'ההערכה של Ember לאגרו-וולטאיקה בין שורות (אנכית) במרכז אירופה, לירקות שורש, דגנים וגידולי מספוא; תירס, הגידול הפחות עמיד לצל, מגיע ל-104%. 100% פירושו קרקע המשמשת למטרה אחת בלבד.')}</p>`
       : `<p class="d-note">${t('Ember’s land-use figures cover overhead and vertical agri-PV, not greenhouses, so none is shown for this concept.', 'נתוני השימוש בקרקע של Ember מתייחסים לאגרו-וולטאיקה עילית ואנכית ולא לחממות, ולכן לא מוצג נתון לקונספט זה.')}</p>`;
   const landUse = `<div class="lu-bars">
-      <div class="lu-row"><span>${t('Field kept in farming', 'שטח שנשאר בעיבוד')}</span><span class="lu-bar"><i class="lu-crop" style="width:${keep.toFixed(1)}%"></i></span><b>${num(keep, 0)}%</b></div>
-      <div class="lu-row"><span>${t('Ground shaded by panels (horizontal projection)', 'שטח מתחת לפאנלים (היטל אופקי)')}</span><span class="lu-bar"><i class="lu-pv" style="width:${(F.underPanels / F.fieldArea * 100).toFixed(1)}%"></i></span><b>${num(F.underPanels / F.fieldArea * 100, 0)}%</b></div>
+      <div class="lu-row"><span>${t('Field still cultivated, including under the panels', 'שטח שעדיין מעובד, כולל מתחת לפאנלים')}</span><span class="lu-bar"><i class="lu-crop" style="width:${farmed.toFixed(1)}%"></i></span><b>${num(farmed, 0)}%</b></div>
+      <div class="lu-row"><span>${t('Field under the panels (horizontal projection)', 'שטח החלקה מתחת לפאנלים (היטל אופקי)')}</span><span class="lu-bar"><i class="lu-pv" style="width:${shaded.toFixed(1)}%"></i></span><b>${num(shaded, 0)}%</b></div>
       <div class="lu-row"><span>${t('Electricity from this field', 'חשמל מחלקה זו')}</span><span class="lu-val">${mwh ? `${num(mwh / 1000, 1)} GWh/${t('yr', 'שנה')}` : t('unknown', 'לא ידוע')} · ${num(F.kWp / 1000, 1)} MWp</span></div></div>
-    <p class="d-note">${t('Computed for this field’s outline. A field-level land-use efficiency would need crop yields under this layout, which are not known.', 'מחושב לפי גבול החלקה. יעילות שימוש בקרקע ברמת החלקה דורשת יבולים תחת פריסה זו, והם אינם ידועים.')}</p>
+    <p class="d-note">${t(`Both bars are shares of the whole field (${dun(F.fieldArea)} as drawn). The ground under the panels is still cultivated, so the two overlap. Panel cover above is a share of the cultivated area, which also leaves out the control plot.`, `שני הפסים הם חלק מכל החלקה (${dun(F.fieldArea)} לפי הגבול המשורטט). השטח מתחת לפאנלים עדיין מעובד, ולכן השניים חופפים. כיסוי הפאנלים למעלה הוא חלק מהשטח המעובד, שאינו כולל גם את חלקת הביקורת.`)} ${t('Computed for this field’s outline. A field-level land-use efficiency would need crop yields under this layout, which are not known.', 'מחושב לפי גבול החלקה. יעילות שימוש בקרקע ברמת החלקה דורשת יבולים תחת פריסה זו, והם אינם ידועים.')}</p>
     <h4>${t('What published trials suggest', 'מה עולה מניסויים שפורסמו')}</h4>${ember}`;
 
   // 5. power path
@@ -141,7 +154,7 @@ export function explainSection(ctx) {
 
   return `<section class="explain" aria-labelledby="ex-title">
   <h2 id="ex-title">${t('How this concept works', 'איך הקונספט עובד')}</h2>
-  <p class="v-desc">${t(`Illustrated guide to concept ${k} on this ${dun(F.fieldArea)} ${e(crop)} field. Drawings are schematic and drawn to this concept’s heights and row pitch.`, `מדריך מאויר לקונספט ${k} בחלקת ${e(crop)} של ${dun(F.fieldArea)}. האיורים סכמטיים ומשורטטים לפי הגבהים ומרווח השורות של הקונספט.`)}</p>
+  <p class="v-desc">${t(`Illustrated guide to concept ${k} on this ${e(crop)} field, ${dun(F.fieldArea)} as drawn from its outline. Drawings are schematic and drawn to this concept’s heights and row pitch.`, `מדריך מאויר לקונספט ${k} בחלקת ${e(crop)}, ${dun(F.fieldArea)} לפי הגבול המשורטט. האיורים סכמטיים ומשורטטים לפי הגבהים ומרווח השורות של הקונספט.`)}</p>
 
   <section class="ex-card"><h3>${t('System type', 'סוג המערכת')}</h3>
     <ul class="sys-list">${thumbs}</ul>
@@ -164,7 +177,7 @@ export function explainSection(ctx) {
 
   <section class="ex-card"><h3>${t('From panel to grid', 'מהפאנל לרשת')}</h3>
     <ol class="flow">${flow}</ol>
-    <div class="cols money"><section><h4>${t('Landowner or farmer', 'בעל הקרקע או החקלאי')}</h4><p>${t(`Keeps farming about ${num(keep, 0)}% of the field and can earn a land lease from the project, or invest and share in the electricity income.`, `ממשיך לעבד כ-${num(keep, 0)}% מהחלקה ויכול לקבל דמי חכירה מהפרויקט, או להשקיע ולהשתתף בהכנסות מהחשמל.`)}</p></section>
+    <div class="cols money"><section><h4>${t('Landowner or farmer', 'בעל הקרקע או החקלאי')}</h4><p>${t(`Can keep cultivating about ${num(farmed, 0)}% of the field, including under the panels, with yield there unknown. Can earn a land lease from the project, or invest and share in the electricity income.`, `יכול להמשיך לעבד כ-${num(farmed, 0)}% מהחלקה, כולל מתחת לפאנלים, כשהיבול שם אינו ידוע. יכול לקבל דמי חכירה מהפרויקט, או להשקיע ולהשתתף בהכנסות מהחשמל.`)}</p></section>
     <section><h4>${t('Project owner', 'בעל הפרויקט')}</h4><p>${t('Sells the metered electricity to the grid. Tariffs, lease terms and connection costs are set case by case and are not estimated here.', 'מוכר לרשת את החשמל הנמדד במונה. תעריפים, תנאי חכירה ועלויות חיבור נקבעים בכל מקרה לגופו ואינם מוערכים כאן.')}</p></section></div></section>
 
   <section class="ex-card"><h3>${t('What the panels can do for the crop', 'מה הפאנלים יכולים לתרום לגידול')}</h3>

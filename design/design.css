@@ -184,3 +184,7 @@ body{background:var(--paper,#f6f7f3);color:var(--ink,#152029)}
 .ex-sources{font-size:12.5px;color:var(--muted)}.ex-sources a,.explain .d-note a{color:var(--blue)}
 @media(max-width:860px){.sys-list{grid-template-columns:repeat(2,1fr)}.ben-list{grid-template-columns:1fr}.wef-grid{grid-template-columns:1fr}.lu-row{grid-template-columns:1fr 54px}.lu-row>span:first-child{grid-column:1/3}.lu-row .lu-val{grid-column:1/3}.flow-arrow{transform:rotate(90deg);margin:0 auto}.flow{flex-direction:column;align-items:stretch}[dir=rtl] .flow-arrow svg{transform:none}}
 @media print{.explain{break-before:page}.ex-card{break-inside:avoid}}
+.ex-israel{margin-top:16px;padding:14px 16px;background:var(--paper);border-inline-start:3px solid var(--green);border-radius:3px}
+.ex-israel h4{margin:0 0 6px;font-size:15px}.ex-israel p{margin:0 0 6px;font-size:14px}.ex-israel .d-note{margin:0}
+.ex-kind{display:inline-block;font-size:12px;font-weight:700;color:var(--green);margin-inline-end:6px}
+.ex-israel a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}

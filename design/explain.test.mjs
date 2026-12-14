@@ -66,3 +66,22 @@ test('field text is escaped', () => {
   const { html } = render(p, f.geometry, 'A', 'en');
   assert.doesNotMatch(html, /<img src=x>|<b>x<\/b>/);
 });
+
+test('Israeli crop results appear only for crops with a checked source', async () => {
+  const { CROP_EVIDENCE } = await import('./crop-evidence.js');
+  let shown = 0;
+  for (const f of data.features) {
+    const has = Object.hasOwn(CROP_EVIDENCE, f.properties.crop);
+    if (!has && f !== data.features[0]) continue;
+    const { html } = render(f.properties, f.geometry, 'A', 'en');
+    assert.equal(html.includes('ex-israel'), has, f.properties.candidateId);
+    if (has) { shown++; assert.ok(html.includes(CROP_EVIDENCE[f.properties.crop].source.url)); }
+    if (shown > 40) break;
+  }
+  for (const [crop, ev] of Object.entries(CROP_EVIDENCE)) {
+    assert.ok(['pv', 'net'].includes(ev.kind), crop);
+    assert.ok(ev.en && ev.he && ev.source.url.startsWith('https://'), crop);
+  }
+  const { html } = render({ ...data.features[0].properties, crop: 'חיטה לתחמיץ' }, data.features[0].geometry, 'A', 'he');
+  assert.doesNotMatch(html, /ex-israel/, 'silage wheat gets no grain-wheat line');
+});

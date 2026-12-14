@@ -4,6 +4,7 @@
 // (layout.js, PVGIS yield) or quoted with its source.
 import { VARIANTS, MODULE, COVER_MAX, sectionOf } from './layout.js';
 import { variantScene, moduleExploded, waterScene, cropKind } from './illustrate.js';
+import { cropEvidence } from './crop-evidence.js';
 
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -129,6 +130,10 @@ export function explainSection(ctx) {
 
   // 7. water, energy and food: only for irrigated fields
   const w = WATER[p.waterType];
+  const ev = cropEvidence(p.crop);
+  const israel = ev ? `<div class="ex-israel"><h4>${t('Israeli results for this crop', 'תוצאות מישראל לגידול זה')}</h4>
+    <p><span class="ex-kind">${ev.kind === 'net' ? t('Shade nets, not panels', 'רשתות הצללה, לא פאנלים') : t('Solar panels', 'פאנלים סולאריים')}</span> ${e(ev[he ? 'he' : 'en'])}</p>
+    <p class="d-note">${t('One trial, not a forecast for this field.', 'ניסוי אחד, לא תחזית לחלקה זו.')} <a href="${ev.source.url}" rel="noopener" target="_blank">${e(ev.source[he ? 'he' : 'en'])}</a></p></div>` : '';
   const wef = w ? `<section class="ex-card ex-wef"><h3>${t('Water, energy and food on this farm', 'מים, אנרגיה ומזון בחווה')}</h3>
       <div class="wef-grid">${waterScene(t, kind, rtl)}<div>
       <p>${t(`The Ministry record lists this field as irrigated with ${w[0]}. A share of the panels’ output could run the irrigation pumps, and water storage lets pumping follow the sun.`, `ברשומת משרד החקלאות החלקה מושקית ב${w[1]}. חלק מתפוקת הפאנלים יכול להפעיל את משאבות ההשקיה, ואגירת מים מאפשרת לשאוב בשעות השמש.`)}</p>
@@ -164,7 +169,7 @@ export function explainSection(ctx) {
 
   <section class="ex-card"><h3>${t('What the panels can do for the crop', 'מה הפאנלים יכולים לתרום לגידול')}</h3>
     <ul class="ben-list">${ben}</ul>
-    <p class="d-note">${t('Marked for this concept. Effects depend on the crop, the climate and the layout; most evidence comes from Europe, not from Israel.', 'מסומן לקונספט זה. ההשפעות תלויות בגידול, באקלים ובפריסה; רוב הראיות מאירופה ולא מישראל.')}</p></section>
+    <p class="d-note">${t('Marked for this concept. Effects depend on the crop, the climate and the layout; most evidence comes from Europe, not from Israel.', 'מסומן לקונספט זה. ההשפעות תלויות בגידול, באקלים ובפריסה; רוב הראיות מאירופה ולא מישראל.')}</p>${israel}</section>
 
   ${wef}
 

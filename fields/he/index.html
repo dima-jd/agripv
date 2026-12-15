@@ -14,8 +14,8 @@
 <link rel="icon" href="../favicon.svg">
 <meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="website"><meta property="og:title" content="כל החלקות החקלאיות בישראל — AgriPV ישראל"><meta property="og:description" content="200,257 חלקות חקלאיות עם סטטוס הסינון, הסיבות והדירוג. מחקר ראשוני של SPFI על בסיס נתוני משרד החקלאות."><meta property="og:url" content="https://agripv.spfi.co.il/fields/he/"><meta property="og:locale" content="he_IL"><meta property="og:locale:alternate" content="en_US"><meta property="og:image" content="https://agripv.spfi.co.il/agripv-preview-he.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AgriPV ישראל, חקלאות וסולאר: מפת ראיות פתוחה"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js" defer></script>
 <style>
   :root { --bg:#fff; --fg:#1d2327; --muted:#5f6b72; --line:#dde3e6; --panel:#f7f9fa; --accent:#1f6f43; }
   @media (prefers-color-scheme: dark) { :root { --bg:#15191b; --fg:#e8ecee; --muted:#9aa6ad; --line:#2c3337; --panel:#1c2124; --accent:#6fcf97; } }
@@ -380,7 +380,8 @@ getJSON('meta.json').then(m => { meta = m; render(); }).catch(() => {
 });
 getJSON('localities.json').then(l => { localities = l; search(); }).catch(() => {});
 getJSON('locality-names-en.json').then(n => { namesEn = n; render(); }).catch(() => {});
-initMap();
+// Search, counts and field details start first; the map engine (deferred scripts) starts once they have loaded.
+if (document.readyState === 'loading' && typeof addEventListener === 'function') addEventListener('DOMContentLoaded', initMap); else initMap();
 </script>
 </body>
 </html>

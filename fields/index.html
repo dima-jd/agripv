@@ -19,7 +19,7 @@
   @media (prefers-color-scheme: dark) { :root { --bg:#15191b; --fg:#e8ecee; --muted:#9aa6ad; --line:#2c3337; --panel:#1c2124; --accent:#6fcf97; } }
   * { box-sizing: border-box; }
   html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 system-ui, "Segoe UI", Arial, sans-serif; }
-  #app { display:grid; grid-template-columns: 360px 1fr; height:100%; }
+  #app { display:grid; grid-template-columns: 360px 1fr; height:100%; position:relative; }
   aside { border-inline-end:1px solid var(--line); overflow:auto; padding:16px; background:var(--panel); }
   .crumbs { font-size:13px; margin:0 0 10px; } .crumbs a { color:var(--accent); display:inline-flex; min-height:24px; align-items:center; }
   #map { height:100%; }
@@ -54,7 +54,17 @@
   .filters button { font:inherit; border:1px solid var(--line); background:var(--panel); color:var(--fg); border-radius:6px; padding:4px 10px; cursor:pointer; min-height:28px; }
   #filter-status { font-size:12.5px; color:var(--muted); margin:6px 0 0; }
   .factor { display:flex; justify-content:space-between; font-size:12.5px; }
-  @media (max-width: 760px) { #app { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } aside { order:2; border:0; border-top:1px solid var(--line); } }
+  .detail-bar, .to-detail { display:none; }
+  .bar-btn, .to-detail { font:inherit; min-height:44px; min-width:44px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; background:var(--panel); color:var(--fg); cursor:pointer; }
+  .bar-btn:focus-visible, .to-detail:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  @media (max-width: 760px) { #app { grid-template-columns: 1fr; grid-template-rows: 45% 55%; } aside { order:2; border:0; border-top:1px solid var(--line); }
+    /* Phone: an opened field fills the screen, with Back and Show on map at the top */
+    #app.detail-open #detail { position:fixed; inset:0; z-index:1000; margin:0; border:0; overflow:auto; overscroll-behavior:contain; background:var(--bg); padding:0 16px max(16px, env(safe-area-inset-bottom)); }
+    #app.detail-open .detail-bar { display:flex; flex-wrap:wrap; gap:8px; position:sticky; top:0; z-index:1; margin:0 -16px 12px; padding:max(8px, env(safe-area-inset-top)) 16px 8px; background:var(--bg); border-bottom:1px solid var(--line); }
+    #app.detail-open .detail-bar .end { margin-inline-start:auto; }
+    #app.detail-open .detail-h { font-size:18px; }
+    .to-detail:not([hidden]) { display:block; position:absolute; top:10px; inset-inline-start:10px; z-index:5; box-shadow:0 1px 4px rgba(0,0,0,.25); font-weight:600; }
+  }
 </style>
 </head>
 <body>
@@ -74,16 +84,17 @@
     <div id="detail" role="region" aria-labelledby="detail-h" hidden></div>
   </aside>
   <div id="map"></div>
+  <button id="back-to-detail" class="to-detail" type="button" hidden></button>
 </div>
 <script>
 const T = {
-  en: { legendGroups:{ candidates:'Candidate fields (ranked)', excluded:'Excluded', notEligible:'Not eligible' }, filters:{ title:'Filter candidate fields', intro:'Shows only candidate fields that match; other parcels are hidden. A field with an unknown value is hidden by that filter.', any:'Any', slope:'Mean slope', solar:'Solar resource (kWh/kWp/yr)', sens:'Environmental sensitivity (Ministry unit)', line:'Mapped HV line (≥110 kV) within', sub:'Mapped substation (≥110 kV) within', flags:'Hide fields with planning-constraint flags', reset:'Clear filters', active:(n)=>n+' filter(s) on', inView:(n)=>n.toLocaleString('en')+' matching fields in view', upTo:'up to', km:'km', atLeast:'at least', levelUpTo:(n)=>'level '+n+' or lower', gridNote:'Grid bands come from OpenStreetMap and describe mapped infrastructure, not available capacity. They are not a connection offer or approval.' }, title:'Every farm field in Israel', subtitle:'Every agricultural parcel in the Ministry of Agriculture register, with its screening status.', searchLabel:'Find a locality (Hebrew name, e.g. שפיים) or a parcel ID', resultsCount:n => n === 0 ? 'No matching locality or parcel' : n === 1 ? '1 result' : `${n} results`, opened:x => `Showing details: ${x}`, pageTitle:'Every Farm Field — AgriPV Israel', lang:'עברית', back:'← AgriPV map', spfi:'SPFI', openInMap:'Open this field in the AgriPV map ↗',
+  en: { legendGroups:{ candidates:'Candidate fields (ranked)', excluded:'Excluded', notEligible:'Not eligible' }, filters:{ title:'Filter candidate fields', intro:'Shows only candidate fields that match; other parcels are hidden. A field with an unknown value is hidden by that filter.', any:'Any', slope:'Mean slope', solar:'Solar resource (kWh/kWp/yr)', sens:'Environmental sensitivity (Ministry unit)', line:'Mapped HV line (≥110 kV) within', sub:'Mapped substation (≥110 kV) within', flags:'Hide fields with planning-constraint flags', reset:'Clear filters', active:(n)=>n+' filter(s) on', inView:(n)=>n.toLocaleString('en')+' matching fields in view', upTo:'up to', km:'km', atLeast:'at least', levelUpTo:(n)=>'level '+n+' or lower', gridNote:'Grid bands come from OpenStreetMap and describe mapped infrastructure, not available capacity. They are not a connection offer or approval.' }, title:'Every farm field in Israel', subtitle:'Every agricultural parcel in the Ministry of Agriculture register, with its screening status.', searchLabel:'Find a locality (Hebrew name, e.g. שפיים) or a parcel ID', resultsCount:n => n === 0 ? 'No matching locality or parcel' : n === 1 ? '1 result' : `${n} results`, opened:x => `Showing details: ${x}`, pageTitle:'Every Farm Field — AgriPV Israel', lang:'עברית', back:'← AgriPV map', spfi:'SPFI', openInMap:'Open this field in the AgriPV map ↗', backMap:'← Back to map', backResults:'← Back to results', showOnMap:'Show on map', viewDetails:'View field details', mapView:x => `Showing on the map: ${x}`,
     disclaimer:'A candidate is a screening result, not an approved or feasible project. Solar resource, terrain, environmental sensitivity and distance to mapped grid infrastructure are shown as information only and do not change the ranking; shading effects on crops, land rights, grid capacity and economics are not assessed. Preliminary research by SPFI using Ministry of Agriculture data; not an official agricultural or agrivoltaic feasibility assessment, and not a Ministry of Agriculture assessment or recommendation.',
     meta:(m)=>`${m.parcelSource.total.toLocaleString('en')} parcels · ministry layer edited ${(m.parcelSource.layerLastEditAt||'unknown').slice(0,10)} · AGRO ${m.planningSource.batchId}`,
     status:{ high:'Candidate — high screening priority', medium:'Candidate — medium', early:'Candidate — early', inside_agro_plan:'Inside an AGRO plan', protected_area:'Excluded zone (TAMA 1/24)', existing_agrivoltaic:'Recorded as agrivoltaic', covered:'Greenhouse, net or structure', not_cultivated:'Not cultivated', too_small:'Under 20 dunam', too_large:'Over 250 dunam', missing_data:'Missing source data', check_failed:'Planning check failed' },
     reasons:{ cover_type_missing:'Cover type not recorded', existing_agrivoltaic:'Cover type recorded as agrivoltaic', covered_or_structure:'Covered (greenhouse, net, tunnel or structure)', branch_missing:'Branch not recorded', not_cultivated:'Recorded as not cultivated', crop_missing:'Crop not recorded', area_missing:'Area not recorded', too_small:'Smaller than 20 dunam', too_large:'Larger than 250 dunam', no_geometry:'No boundary in source', inside_agro_plan:'Overlaps a current AGRO planning record', overlap_check_failed:'Planning overlap could not be checked', protected_area:'Overlaps an area where the national AgriPV plan (TAMA 1/24, s. 3.5.1) does not allow agrivoltaics: nature reserve or national park, forest, coastal or landscape complex', constraint_check_failed:'Protected-area overlap could not be checked' },
     f:{ parcel:'Parcel ID', crop:'Crop', area:'Area', locality:'Locality', authority:'Authority', water:'Water', recorded:'Record last updated', yearOnly:'year only', why:'Why', score:'Screening score', rank:'National rank', plans:'AGRO plans touching this parcel', envT:'Environmental sensitivity', envLevels:['', 'very low', 'low', 'moderate', 'considerable', 'high', 'very high'], envUnit:'unit', envMax:'highest in field', envDiv:'landscape division', envNote:'Source: Israel Ministry of Environmental Protection (המשרד להגנת הסביבה). Geographic data reproduced for research and informational purposes. Preliminary screening indicator, not an official environmental assessment. SPFI is an independent research initiative, not affiliated with or endorsed by the Ministry, and does not replace statutory planning procedures or site-specific environmental assessments.', gridT:'Grid proximity (mapped)', gridBands:{ lt1km:'under 1 km', '1to3km':'1–3 km', '3to10km':'3–10 km', gt10km:'over 10 km', lt5km:'under 5 km', '5to15km':'5–15 km', gt15km:'over 15 km' }, hvLine:'HV line', substation:'substation', gridNoteD:'From OpenStreetMap (© OpenStreetMap contributors, ODbL). Distances to mapped ≥110 kV infrastructure, not available capacity; not a connection offer, reservation or approval.', metre:'m', terrain:'Terrain', slope:'mean slope', slopeP90:'steepest 10%', northShare:'north-facing', elev:'elevation', terrainNote:'From the Copernicus DEM (about 30 m). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.', solar:'Solar resource (area)', solarUnit:'kWh per kWp per year', solarNote:'1 kWp fixed reference system, about 5 km cell; not an agrivoltaic yield estimate and not part of the score. Data and calculations based on PVGIS – © European Union, Joint Research Centre.', constraints:'Planning constraints', constraintsNote:'Planning Administration (מינהל התכנון): TAMA 1, TAMA 35 and TAMA 1/26 (in process), applied per TAMA 1/24; simplified to about 10 m. SPFI overlap check, not an official determination; for binding information use Mavat.', edge:'edge contact', crosses:'crosses the field; the stream bed is excluded, its extent is to check', dunam:'dunam', none:'None', unknown:'Not recorded', factors:{ shape:'Shape', area:'Area', record_recency:'Record recency', attribute_completeness:'Data completeness', planning_clearance:'Planning clearance' } } },
-  he: { legendGroups:{ candidates:'חלקות מועמדות (מדורגות)', excluded:'הוחרגו', notEligible:'אינן עומדות בתנאים' }, filters:{ title:'סינון חלקות מועמדות', intro:'מוצגות רק חלקות מועמדות שעומדות בסינון; שאר החלקות מוסתרות. חלקה שהערך שלה לא ידוע מוסתרת בסינון זה.', any:'הכול', slope:'שיפוע ממוצע', solar:'משאב סולארי (קוט״ש לקילוואט שיא בשנה)', sens:'רגישות סביבתית (יחידת המשרד)', line:'קו מתח עליון ממופה (≥110 ק״ו) במרחק', sub:'תחנת משנה ממופה (≥110 ק״ו) במרחק', flags:'הסתרת חלקות עם סימוני מגבלות תכנוניות', reset:'ניקוי הסינון', active:(n)=>n+' מסננים פעילים', inView:(n)=>n.toLocaleString('he')+' חלקות מתאימות בתצוגה', upTo:'עד', km:'ק״מ', atLeast:'לפחות', levelUpTo:(n)=>'רמה '+n+' ומטה', gridNote:'טווחי הרשת מבוססים על OpenStreetMap ומתארים תשתית ממופה, לא קיבולת פנויה. אין בהם הצעת חיבור או אישור.' }, title:'כל החלקות החקלאיות בישראל', subtitle:'כל החלקות החקלאיות במרשם משרד החקלאות, עם סטטוס הסינון של כל אחת.', searchLabel:'חיפוש יישוב או מזהה חלקה', resultsCount:n => n === 0 ? 'לא נמצאו יישוב או חלקה תואמים' : n === 1 ? 'תוצאה אחת' : `${n} תוצאות`, opened:x => `מוצגים פרטים: ${x}`, pageTitle:'כל החלקות החקלאיות — AgriPV ישראל', lang:'English', back:'→ למפת AgriPV', spfi:'SPFI', openInMap:'פתיחת החלקה במפת AgriPV ↖',
+  he: { legendGroups:{ candidates:'חלקות מועמדות (מדורגות)', excluded:'הוחרגו', notEligible:'אינן עומדות בתנאים' }, filters:{ title:'סינון חלקות מועמדות', intro:'מוצגות רק חלקות מועמדות שעומדות בסינון; שאר החלקות מוסתרות. חלקה שהערך שלה לא ידוע מוסתרת בסינון זה.', any:'הכול', slope:'שיפוע ממוצע', solar:'משאב סולארי (קוט״ש לקילוואט שיא בשנה)', sens:'רגישות סביבתית (יחידת המשרד)', line:'קו מתח עליון ממופה (≥110 ק״ו) במרחק', sub:'תחנת משנה ממופה (≥110 ק״ו) במרחק', flags:'הסתרת חלקות עם סימוני מגבלות תכנוניות', reset:'ניקוי הסינון', active:(n)=>n+' מסננים פעילים', inView:(n)=>n.toLocaleString('he')+' חלקות מתאימות בתצוגה', upTo:'עד', km:'ק״מ', atLeast:'לפחות', levelUpTo:(n)=>'רמה '+n+' ומטה', gridNote:'טווחי הרשת מבוססים על OpenStreetMap ומתארים תשתית ממופה, לא קיבולת פנויה. אין בהם הצעת חיבור או אישור.' }, title:'כל החלקות החקלאיות בישראל', subtitle:'כל החלקות החקלאיות במרשם משרד החקלאות, עם סטטוס הסינון של כל אחת.', searchLabel:'חיפוש יישוב או מזהה חלקה', resultsCount:n => n === 0 ? 'לא נמצאו יישוב או חלקה תואמים' : n === 1 ? 'תוצאה אחת' : `${n} תוצאות`, opened:x => `מוצגים פרטים: ${x}`, pageTitle:'כל החלקות החקלאיות — AgriPV ישראל', lang:'English', back:'→ למפת AgriPV', spfi:'SPFI', openInMap:'פתיחת החלקה במפת AgriPV ↖', backMap:'→ חזרה למפה', backResults:'→ חזרה לתוצאות', showOnMap:'הצגה במפה', viewDetails:'הצגת פרטי החלקה', mapView:x => `מוצג במפה: ${x}`,
     disclaimer:'חלקה מועמדת היא תוצאת סינון, לא פרויקט מאושר או בר-ביצוע. משאב סולארי, טופוגרפיה, רגישות סביבתית ומרחק לתשתית רשת ממופה מוצגים כמידע בלבד ואינם משנים את הדירוג; השפעת הצל על הגידול, זכויות בקרקע, קיבולת הרשת וכדאיות כלכלית לא נבדקו. מחקר ראשוני של SPFI על בסיס נתוני משרד החקלאות; אינו בדיקת היתכנות חקלאית או אגרו-וולטאית רשמית, ואינו הערכה או המלצה של משרד החקלאות.',
     meta:(m)=>`${m.parcelSource.total.toLocaleString('he')} חלקות · שכבת המשרד עודכנה ${(m.parcelSource.layerLastEditAt||'לא ידוע').slice(0,10)} · AGRO ${m.planningSource.batchId}`,
     status:{ high:'מועמדת — עדיפות סינון גבוהה', medium:'מועמדת — בינונית', early:'מועמדת — ראשונית', inside_agro_plan:'בתוך תוכנית AGRO', protected_area:'שטח מוחרג (תמ״א 1/24)', existing_agrivoltaic:'רשומה כאגרו-וולטאית', covered:'חממה, רשת או מבנה', not_cultivated:'לא מעובדת', too_small:'מתחת ל-20 דונם', too_large:'מעל 250 דונם', missing_data:'חסרים נתוני מקור', check_failed:'בדיקת התכנון נכשלה' },
@@ -123,7 +134,7 @@ function initMap() {
     map.addLayer({ id:'parcels-selected', type:'line', source:'parcels', 'source-layer':'parcels', filter:['==',['get','id'],-1], paint:{ 'line-color':'#ff2d55', 'line-width':3 } });
     applyFilters();
   });
-  map.on('click', 'parcels-fill', ev => { const f = ev.features[0]; if (f) showParcel(f.properties.id); });
+  map.on('click', 'parcels-fill', ev => { const f = ev.features[0]; if (f) showParcel(f.properties.id, false, isPhone(), 'map'); });
   map.on('mouseenter', 'parcels-fill', () => map.getCanvas().style.cursor = 'pointer');
   map.on('mouseleave', 'parcels-fill', () => map.getCanvas().style.cursor = '');
   map.on('moveend', updateFilterStatus);
@@ -139,20 +150,22 @@ async function parcelDetail(id) {
 }
 function statusKey(d) { return d.status === 'eligible' ? d.screeningPriority : d.status; }
 
-async function showParcel(id, fly = false, focus = false) {
+async function showParcel(id, fly = false, focus = false, from = null) {
   const t = T[lang], d = await parcelDetail(id), box = document.getElementById('detail');
   box.hidden = false;
-  if (!d) { box.innerHTML = `<h2 class="detail-h" id="detail-h" tabindex="-1">${e(t.f.parcel)} ${e(id)}</h2><p>${e(t.f.unknown)}</p>`; if (focus) focusDetail(`${t.f.parcel} ${id}`); return; }
-  current = id; localitySummary = null;
+  if (from) openPanel(from);
+  const langFocused = document.activeElement?.id === 'detail-lang';
+  if (!d) { currentBbox = null; box.innerHTML = `${detailBar()}<h2 class="detail-h" id="detail-h" tabindex="-1">${e(t.f.parcel)} ${e(id)}</h2><p>${e(t.f.unknown)}</p>`; wireBar(langFocused); if (focus) focusDetail(`${t.f.parcel} ${id}`); return; }
+  current = id; localitySummary = null; currentBbox = d.bbox || null;
   if (map?.getLayer('parcels-selected')) map.setFilter('parcels-selected', ['==', ['get','id'], Number(id)]);
-  if (fly && d.bbox) map?.fitBounds([[d.bbox[0], d.bbox[1]], [d.bbox[2], d.bbox[3]]], { padding:80, maxZoom:16 });
+  if (fly && d.bbox && !isPhone()) fitParcel();
   const crop = lang === 'he' ? d.crop : (d.cropNameEn || d.crop);
   const date = d.sourceRecordDate ? `${fmtDay(d.sourceRecordDate, d.sourceRecordDatePrecision)}${d.sourceRecordDatePrecision === 'year' ? ` (${t.f.yearOnly})` : ''}` : t.f.unknown;
   const why = d.reasons.length ? d.reasons.map(r => e(t.reasons[r] || r)).join('<br>') : '';
   const factors = d.screeningFactors ? d.screeningFactors.map(x => `<div class="factor"><span>${e(t.f.factors[x.code] || x.code)}</span><span>${x.points} / ${x.maxPoints}</span></div>`).join('') : '';
   const plans = d.planningOverlap?.plans?.length ? d.planningOverlap.plans.map(p => `${e(p.planNumber)} · ${(p.shareOfParcel * 100).toFixed(1)}% · ${e(p.statusMain)}`).join('<br>') : t.f.none;
   const cons = d.constraints?.length ? d.constraints.map(c => `${e((KINDS[c.kind] || [c.kind, c.kind])[lang === 'he' ? 1 : 0])}${c.name ? ' · ' + e(c.name) : ''}${c.shareOfParcel != null ? ' · ' + (c.shareOfParcel * 100).toFixed(1) + '%' : ''}${c.level === 'edge_contact' ? ' (' + e(t.f.edge) + ')' : ''}${c.level === 'crosses' ? ' (' + e(t.f.crosses) + ')' : ''}`).join('<br>') : t.f.none;
-  box.innerHTML = `<h2 class="detail-h" id="detail-h" tabindex="-1">${e(t.f.parcel)} ${e(d.id)}</h2><div class="row"><strong><span class="sw" style="display:inline-block;vertical-align:-2px;background:${COLORS[statusKey(d)]}"></span> ${e(t.status[statusKey(d)])}</strong></div>
+  box.innerHTML = `${detailBar()}<h2 class="detail-h" id="detail-h" tabindex="-1">${e(t.f.parcel)} ${e(d.id)}</h2><div class="row"><strong><span class="sw" style="display:inline-block;vertical-align:-2px;background:${COLORS[statusKey(d)]}"></span> ${e(t.status[statusKey(d)])}</strong></div>
     <dl><dt>${e(t.f.parcel)}</dt><dd>${e(d.id)}</dd><dt>${e(t.f.crop)}</dt><dd>${e(crop ?? t.f.unknown)}</dd>
     <dt>${e(t.f.area)}</dt><dd>${d.areaDunam == null ? e(t.f.unknown) : e(d.areaDunam) + ' ' + e(t.f.dunam)}</dd>
     <dt>${e(t.f.locality)}</dt><dd>${e(d.locality ?? t.f.unknown)}</dd><dt>${e(t.f.authority)}</dt><dd>${e(d.authority ?? t.f.unknown)}</dd>
@@ -160,8 +173,60 @@ async function showParcel(id, fly = false, focus = false) {
     ${why ? `<dt>${e(t.f.why)}</dt><dd>${why}</dd>` : ''}
     ${d.screeningRank ? `<dt>${e(t.f.score)}</dt><dd>${e(d.screeningScore)} / 100</dd><dt>${e(t.f.rank)}</dt><dd>${d.screeningRank.toLocaleString(lang)}</dd>` : ''}
     <dt>${e(t.f.plans)}</dt><dd>${plans}</dd>${d.environment ? `<dt>${e(t.f.envT)}</dt><dd>${d.environment.sensitivityLevel ? e(d.environment.sensitivityLevel + ' — ' + t.f.envLevels[d.environment.sensitivityLevel]) : e(t.f.unknown)}${d.environment.sensitivityUnit ? ' · ' + e(t.f.envUnit) + ' ' + e(d.environment.sensitivityUnit) : ''}${d.environment.maxLevelInField && d.environment.maxLevelInField !== d.environment.sensitivityLevel ? ' · ' + e(t.f.envMax) + ' ' + d.environment.maxLevelInField : ''}${d.environment.landscapeDivision ? ' · ' + e(t.f.envDiv) + ' ' + (d.environment.landscapeDivisionLink ? `<a href="${e(d.environment.landscapeDivisionLink)}" target="_blank" rel="noopener noreferrer">${e(d.environment.landscapeDivision)}</a>` : e(d.environment.landscapeDivision)) : ''}<br><small>${e(t.f.envNote)}</small></dd>` : ''}${d.gridProximity ? `<dt>${e(t.f.gridT)}</dt><dd>${e(t.f.hvLine)} ${e(t.f.gridBands[d.gridProximity.hvLineBand])} · ${e(t.f.substation)} ${e(t.f.gridBands[d.gridProximity.substationBand])}<br><small>${e(t.f.gridNoteD)}</small></dd>` : ''}${d.terrain ? `<dt>${e(t.f.terrain)}</dt><dd>${e(t.f.slope)} ${d.terrain.slopeMeanDeg}° · ${e(t.f.slopeP90)} ${d.terrain.slopeP90Deg}° · ${e(t.f.northShare)} ${Math.round(d.terrain.northFacingShare * 100)}% · ${e(t.f.elev)} ${d.terrain.elevationMeanM} ${e(t.f.metre)}<br><small>${e(t.f.terrainNote)}</small></dd>` : ''}${d.solarResource ? `<dt>${e(t.f.solar)}</dt><dd>${d.solarResource.pvoutKwhPerKwpYear.toLocaleString(lang)} ${e(t.f.solarUnit)}<br><small>${e(t.f.solarNote)}</small></dd>` : ''}<dt>${e(t.f.constraints)}</dt><dd>${cons}<br><small>${e(t.f.constraintsNote)}</small></dd></dl>${factors}${d.inMap ? `<p><a href="../?lang=${lang}&layer=candidates&record=agripv-parcel-${encodeURIComponent(d.id)}">${e(t.openInMap)}</a></p>` : ''}`;
+  wireBar(langFocused);
   if (focus) focusDetail(`${t.f.parcel} ${d.id}`);
 }
+
+// ---- Phone: an opened field takes the whole screen (under 760 px) ----
+// Back returns to where the reader came from (results or map) with filters, scroll and focus as they were;
+// Show on map is a separate choice. Browser Back closes it too, and Escape does on a keyboard. Desktop keeps the side panel.
+let panel = null, resume = null, currentBbox = null, toMap = false;
+const isPhone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches;
+const canHistory = () => typeof history !== 'undefined' && !!history.pushState;
+function detailBar() {
+  if (!panel) return '';
+  const t = T[lang], mapOk = map && !document.getElementById('map').hidden && currentBbox;
+  return `<div class="detail-bar"><button type="button" class="bar-btn" id="detail-back">${e(panel.from === 'results' ? t.backResults : t.backMap)}</button>${mapOk ? `<button type="button" class="bar-btn" id="detail-map">${e(t.showOnMap)}</button>` : ''}<button type="button" class="bar-btn end" id="detail-lang" lang="${lang === 'en' ? 'he' : 'en'}">${e(t.lang)}</button></div>`;
+}
+function wireBar(langFocused) {
+  const back = document.getElementById('detail-back'); if (!back) return;
+  back.onclick = panelBack;
+  const toMapBtn = document.getElementById('detail-map'); if (toMapBtn) toMapBtn.onclick = showOnMap;
+  const langBtn = document.getElementById('detail-lang'); langBtn.onclick = () => { lang = lang === 'en' ? 'he' : 'en'; render(); };
+  if (langFocused) langBtn.focus();
+}
+function setBackground(off) {
+  const box = document.getElementById('detail');
+  for (const n of document.querySelector('aside')?.children ?? []) if (n !== box) n.inert = off;
+  const m = document.getElementById('map'); if (m) m.inert = off;
+}
+function openPanel(from) {
+  const app = document.getElementById('app');
+  if (!isPhone() || !app?.classList?.toggle) return;
+  if (!panel) {
+    const aside = document.querySelector('aside');
+    panel = resume ? { ...resume, from } : { from, focus:document.activeElement, scroll:aside?.scrollTop ?? 0 };
+    panel.pushed = false; resume = null;
+    if (canHistory()) { history.pushState({ ...(history.state || {}), fieldDetail:true }, ''); panel.pushed = true; }
+  } else panel.from = from;
+  app.classList.add('detail-open'); setBackground(true);
+  document.getElementById('back-to-detail').hidden = true;
+}
+function closePanel(mapNext = false) {
+  if (!panel) return; const p = panel; panel = null;
+  document.getElementById('app').classList.remove('detail-open'); setBackground(false);
+  const aside = document.querySelector('aside'); if (aside) aside.scrollTop = p.scroll;
+  if (mapNext) { resume = p; fitParcel(); const b = document.getElementById('back-to-detail'); b.textContent = T[lang].viewDetails; b.hidden = false; b.focus(); document.getElementById('search-status').textContent = T[lang].mapView(`${T[lang].f.parcel} ${current}`); return; }
+  resume = null;
+  const target = p.focus?.isConnected && p.focus !== document.body ? p.focus : p.from === 'results' ? (resultButtons()[0] || document.getElementById('q')) : map?.getCanvas?.();
+  target?.focus?.({ preventScroll:true });
+}
+function panelBack() { if (panel?.pushed) history.back(); else closePanel(); }
+function showOnMap() { toMap = true; if (panel?.pushed) history.back(); else { toMap = false; closePanel(true); } }
+function fitParcel() { const b = currentBbox; if (b) map?.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding:isPhone() ? 30 : 80, maxZoom:16 }); }
+if (typeof addEventListener === 'function') addEventListener('popstate', () => { if (panel) { const m = toMap; toMap = false; closePanel(m); } });
+document.getElementById('detail').addEventListener('keydown', ev => { if (ev.key === 'Escape' && panel) { ev.preventDefault(); panelBack(); } });
+document.getElementById('back-to-detail').onclick = () => { if (current != null) showParcel(current, false, true, resume?.from || 'map'); };
 
 function fmtDay(v, precision) {
   if (!v) return null; const s = String(v).slice(0, 10); if (precision === 'year') return s.slice(0, 4);
@@ -186,7 +251,7 @@ function syncHead() { // language-specific head after a switch; the static head 
   set('meta[property="og:title"]', 'content', h.title); set('meta[property="og:locale"]', 'content', h.locale);
   set('meta[property="og:locale:alternate"]', 'content', h.alt); set('meta[property="og:image"]', 'content', h.image); set('meta[property="og:image:alt"]', 'content', h.imageAlt);
   if (typeof history === 'undefined' || !history.replaceState) return;
-  const u = new URL(location.href); if (lang === PAGE_LANG) u.searchParams.delete('lang'); else u.searchParams.set('lang', lang); if (u.href !== location.href) history.replaceState(null, '', u);
+  const u = new URL(location.href); if (lang === PAGE_LANG) u.searchParams.delete('lang'); else u.searchParams.set('lang', lang); if (u.href !== location.href) history.replaceState(history.state ?? null, '', u);
 }
 function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
@@ -196,6 +261,7 @@ function render() {
   map?.getCanvas?.()?.setAttribute('aria-label', lang === 'he' ? 'מפת החלקות החקלאיות' : 'Map of farm fields');
   document.getElementById('back-map').href = '../?lang=' + lang; document.getElementById('to-spfi').href = 'https://spfi.co.il/' + lang + '/';
   document.getElementById('lang').textContent = T[lang].lang;
+  const toDetail = document.getElementById('back-to-detail'); if (toDetail) toDetail.textContent = T[lang].viewDetails;
   document.getElementById('meta').textContent = meta ? T[lang].meta(meta) : '';
   const mapStatus = document.getElementById('map-status');
   if (document.getElementById('map').hidden) {
@@ -229,7 +295,7 @@ function search() {
   const q = norm(document.getElementById('q').value), ul = document.getElementById('results'), status = document.getElementById('search-status');
   if (!q) { ul.innerHTML = ''; ul.hidden = true; searchItems = []; status.textContent = ''; return; }
   const items = [];
-  if (/^\d+$/.test(q)) items.push({ label:`${T[lang].f.parcel} ${q}`, go:() => showParcel(Number(q), true, true) });
+  if (/^\d+$/.test(q)) items.push({ label:`${T[lang].f.parcel} ${q}`, go:() => showParcel(Number(q), true, true, 'results') });
   for (const L of localities) { if (items.length >= 12) break; if (norm(L.locality).includes(q) || norm(L.authority).includes(q)) items.push({ label:`${L.locality ?? '—'} · ${L.authority ?? ''} (${L.eligible}/${L.parcels})`, go:() => showLocality(L, true) }); }
   searchItems = items; ul.hidden = !items.length;
   ul.innerHTML = items.map((x, i) => `<li><button type="button" class="result" data-i="${i}">${e(x.label)}</button></li>`).join('');

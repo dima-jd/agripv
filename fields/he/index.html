@@ -82,6 +82,7 @@
     <div class="legend" id="legend"></div>
     <p class="note" data-t="disclaimer"></p>
     <p class="muted" id="meta"></p>
+    <p class="muted" id="names-credit" hidden></p>
     <p class="note" id="map-status" role="status" hidden></p>
     <div id="detail" role="region" aria-labelledby="detail-h" hidden></div>
   </aside>
@@ -90,7 +91,7 @@
 </div>
 <script>
 const T = {
-  en: { legendGroups:{ candidates:'Candidate fields (ranked)', excluded:'Excluded', notEligible:'Not eligible' }, filters:{ title:'Filter candidate fields', intro:'Shows only candidate fields that match; other parcels are hidden. A field with an unknown value is hidden by that filter.', any:'Any', slope:'Mean slope', solar:'Solar resource (kWh/kWp/yr)', sens:'Environmental sensitivity (Ministry unit)', line:'Mapped HV line (≥110 kV) within', sub:'Mapped substation (≥110 kV) within', flags:'Hide fields with planning-constraint flags', reset:'Clear filters', active:(n)=>n+' filter(s) on', inView:(n)=>n.toLocaleString('en')+' matching fields in view', upTo:'up to', km:'km', atLeast:'at least', levelUpTo:(n)=>'level '+n+' or lower', gridNote:'Grid bands come from OpenStreetMap and describe mapped infrastructure, not available capacity. They are not a connection offer or approval.' }, title:'Every farm field in Israel', subtitle:'Every agricultural parcel in the Ministry of Agriculture register, with its screening status.', searchLabel:'Find a locality (Hebrew name, e.g. שפיים) or a parcel ID', resultsCount:n => n === 0 ? 'No matching locality or parcel' : n === 1 ? '1 result' : `${n} results`, opened:x => `Showing details: ${x}`, pageTitle:'Every Farm Field — AgriPV Israel', lang:'עברית', back:'← AgriPV map', spfi:'SPFI', openInMap:'Open this field in the AgriPV map ↗', backMap:'← Back to map', backResults:'← Back to results', showOnMap:'Show on map', viewDetails:'View field details', mapView:x => `Showing on the map: ${x}`,
+  en: { legendGroups:{ candidates:'Candidate fields (ranked)', excluded:'Excluded', notEligible:'Not eligible' }, filters:{ title:'Filter candidate fields', intro:'Shows only candidate fields that match; other parcels are hidden. A field with an unknown value is hidden by that filter.', any:'Any', slope:'Mean slope', solar:'Solar resource (kWh/kWp/yr)', sens:'Environmental sensitivity (Ministry unit)', line:'Mapped HV line (≥110 kV) within', sub:'Mapped substation (≥110 kV) within', flags:'Hide fields with planning-constraint flags', reset:'Clear filters', active:(n)=>n+' filter(s) on', inView:(n)=>n.toLocaleString('en')+' matching fields in view', upTo:'up to', km:'km', atLeast:'at least', levelUpTo:(n)=>'level '+n+' or lower', gridNote:'Grid bands come from OpenStreetMap and describe mapped infrastructure, not available capacity. They are not a connection offer or approval.' }, title:'Every farm field in Israel', subtitle:'Every agricultural parcel in the Ministry of Agriculture register, with its screening status.', searchLabel:'Find a locality (English or Hebrew name, e.g. Shefayim or שפיים) or a parcel ID', resultsCount:n => n === 0 ? 'No matching locality or parcel' : n === 1 ? '1 result' : `${n} results`, opened:x => `Showing details: ${x}`, pageTitle:'Every Farm Field — AgriPV Israel', lang:'עברית', back:'← AgriPV map', spfi:'SPFI', openInMap:'Open this field in the AgriPV map ↗', backMap:'← Back to map', backResults:'← Back to results', showOnMap:'Show on map', viewDetails:'View field details', mapView:x => `Showing on the map: ${x}`,
     disclaimer:'A candidate is a screening result, not an approved or feasible project. Solar resource, terrain, environmental sensitivity and distance to mapped grid infrastructure are shown as information only and do not change the ranking; shading effects on crops, land rights, grid capacity and economics are not assessed. Preliminary research by SPFI using Ministry of Agriculture data; not an official agricultural or agrivoltaic feasibility assessment, and not a Ministry of Agriculture assessment or recommendation.',
     meta:(m)=>`${m.parcelSource.total.toLocaleString('en')} parcels · ministry layer edited ${(m.parcelSource.layerLastEditAt||'unknown').slice(0,10)} · AGRO ${m.planningSource.batchId}`,
     status:{ high:'Candidate — high screening priority', medium:'Candidate — medium', early:'Candidate — early', inside_agro_plan:'Inside an AGRO plan', protected_area:'Excluded zone (TAMA 1/24)', existing_agrivoltaic:'Recorded as agrivoltaic', covered:'Greenhouse, net or structure', not_cultivated:'Not cultivated', too_small:'Under 20 dunam', too_large:'Over 250 dunam', missing_data:'Missing source data', check_failed:'Planning check failed' },
@@ -106,10 +107,20 @@ const T = {
 const KINDS = { stream:['Stream (TAMA 1)','נחל (תמ״א 1)'], coastal_environment:['Coastal environment zone (within 300 m of the shore)','תחום הסביבה החופית (עד 300 מ׳ מקו החוף)'], reserve_park:['Nature reserve or national park','שמורת טבע או גן לאומי'], coastal_complex:['Coastal complex','מכלול חוף'], urban_coastal_park:['Urban coastal park','פארק חוף עירוני'], landscape_complex:['Landscape complex (TAMA 35)','מכלול נוף (תמ״א 35)'], coastal_fabric:['Coastal fabric (TAMA 35): excluded in three zones','מרקם חופי (תמ״א 35): מוחרג בשלושה אזורים'], high_landscape_sensitivity:['High landscape-environmental sensitivity (TAMA 35)','רגישות נופית-סביבתית גבוהה (תמ״א 35)'], forest:['Forest (TAMA 1)','יער (תמ״א 1)'], flood:['Flood area','שטח הצפה'], proposed_reserve_park:['Proposed reserve or park (in process)','שמורה או גן מוצעים (בהליך)'], proposed_protected:['Proposed protected area (in process)','שטח מוגן מוצע (בהליך)'], proposed_forest:['Proposed forest (in process)','יער מוצע (בהליך)'], proposed_corridor:['Proposed ecological corridor (in process)','מסדרון אקולוגי מוצע (בהליך)'], proposed_bottleneck:['Proposed ecological bottleneck (in process)','צוואר בקבוק אקולוגי מוצע (בהליך)'] };
 const COLORS = { high:'#1a7f45', medium:'#5fb36f', early:'#b4dc9a', inside_agro_plan:'#7b4fc9', protected_area:'#334155', existing_agrivoltaic:'#2a6fdb', covered:'#8d969c', not_cultivated:'#c9ced1', too_small:'#e3c98f', too_large:'#c9a35c', missing_data:'#e07b39', check_failed:'#d6336c' };
 const LEGEND_KEYS = Object.keys(COLORS);
-let lang = document.documentElement.lang === 'he' ? 'he' : 'en', meta = null, localities = [], current = null;
+let lang = document.documentElement.lang === 'he' ? 'he' : 'en', meta = null, localities = [], current = null, namesEn = null;
 const PAGE_LANG = lang; // /fields/ is English, /fields/he/ is Hebrew; ?lang= still switches either one
 const qs = new URLSearchParams(location.search); if (qs.get('lang') === 'he' || qs.get('lang') === 'en') lang = qs.get('lang');
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+// English locality names: official CBS names matched to the map's Hebrew labels (see locality-names-en.json). Unmatched names stay in Hebrew, marked as Hebrew.
+const heSpan = s => `<span lang="he" dir="rtl">${e(s)}</span>`;
+const nameEn = (locality, authority) => namesEn?.names?.[`${locality ?? ''}\t${authority ?? ''}`] ?? null;
+function placeHtml(locality, authority, withOriginal = false) {
+  if (locality == null || locality === '') return e(T[lang].f.unknown);
+  if (lang === 'he') return e(locality);
+  const en = nameEn(locality, authority);
+  return en ? `${e(en)}${withOriginal ? ` (${heSpan(locality)})` : ''}` : heSpan(locality);
+}
+const heHtml = s => s == null || s === '' ? e(T[lang].f.unknown) : lang === 'he' ? e(s) : heSpan(s);
 const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[֑-ׇ]/g, '').replace(/[’'"״׳-]/g, ' ').replace(/\s+/g, ' ').trim();
 
 let map = null;
@@ -170,8 +181,8 @@ async function showParcel(id, fly = false, focus = false, from = null) {
   box.innerHTML = `${detailBar()}<h2 class="detail-h" id="detail-h" tabindex="-1">${e(t.f.parcel)} ${e(d.id)}</h2><div class="row"><strong><span class="sw" style="display:inline-block;vertical-align:-2px;background:${COLORS[statusKey(d)]}"></span> ${e(t.status[statusKey(d)])}</strong></div>
     <dl><dt>${e(t.f.parcel)}</dt><dd>${e(d.id)}</dd><dt>${e(t.f.crop)}</dt><dd>${e(crop ?? t.f.unknown)}</dd>
     <dt>${e(t.f.area)}</dt><dd>${d.areaDunam == null ? e(t.f.unknown) : e(d.areaDunam) + ' ' + e(t.f.dunam)}</dd>
-    <dt>${e(t.f.locality)}</dt><dd>${e(d.locality ?? t.f.unknown)}</dd><dt>${e(t.f.authority)}</dt><dd>${e(d.authority ?? t.f.unknown)}</dd>
-    <dt>${e(t.f.water)}</dt><dd>${e(d.waterType ?? t.f.unknown)}</dd><dt>${e(t.f.recorded)}</dt><dd>${e(date)}</dd>
+    <dt>${e(t.f.locality)}</dt><dd>${placeHtml(d.locality, d.authority, true)}</dd><dt>${e(t.f.authority)}</dt><dd>${heHtml(d.authority)}</dd>
+    <dt>${e(t.f.water)}</dt><dd>${heHtml(d.waterType)}</dd><dt>${e(t.f.recorded)}</dt><dd>${e(date)}</dd>
     ${why ? `<dt>${e(t.f.why)}</dt><dd>${why}</dd>` : ''}
     ${d.screeningRank ? `<dt>${e(t.f.score)}</dt><dd>${e(d.screeningScore)} / 100</dd><dt>${e(t.f.rank)}</dt><dd>${d.screeningRank.toLocaleString(lang)}</dd>` : ''}
     <dt>${e(t.f.plans)}</dt><dd>${plans}</dd>${d.environment ? `<dt>${e(t.f.envT)}</dt><dd>${d.environment.sensitivityLevel ? e(d.environment.sensitivityLevel + ' — ' + t.f.envLevels[d.environment.sensitivityLevel]) : e(t.f.unknown)}${d.environment.sensitivityUnit ? ' · ' + e(t.f.envUnit) + ' ' + e(d.environment.sensitivityUnit) : ''}${d.environment.maxLevelInField && d.environment.maxLevelInField !== d.environment.sensitivityLevel ? ' · ' + e(t.f.envMax) + ' ' + d.environment.maxLevelInField : ''}${d.environment.landscapeDivision ? ' · ' + e(t.f.envDiv) + ' ' + (d.environment.landscapeDivisionLink ? `<a href="${e(d.environment.landscapeDivisionLink)}" target="_blank" rel="noopener noreferrer">${e(d.environment.landscapeDivision)}</a>` : e(d.environment.landscapeDivision)) : ''}<br><small>${e(t.f.envNote)}</small></dd>` : ''}${d.gridProximity ? `<dt>${e(t.f.gridT)}</dt><dd>${e(t.f.hvLine)} ${e(t.f.gridBands[d.gridProximity.hvLineBand])} · ${e(t.f.substation)} ${e(t.f.gridBands[d.gridProximity.substationBand])}<br><small>${e(t.f.gridNoteD)}</small></dd>` : ''}${d.terrain ? `<dt>${e(t.f.terrain)}</dt><dd>${e(t.f.slope)} ${d.terrain.slopeMeanDeg}° · ${e(t.f.slopeP90)} ${d.terrain.slopeP90Deg}° · ${e(t.f.northShare)} ${Math.round(d.terrain.northFacingShare * 100)}% · ${e(t.f.elev)} ${d.terrain.elevationMeanM} ${e(t.f.metre)}<br><small>${e(t.f.terrainNote)}</small></dd>` : ''}${d.solarResource ? `<dt>${e(t.f.solar)}</dt><dd>${d.solarResource.pvoutKwhPerKwpYear.toLocaleString(lang)} ${e(t.f.solarUnit)}<br><small>${e(t.f.solarNote)}</small></dd>` : ''}<dt>${e(t.f.constraints)}</dt><dd>${cons}<br><small>${e(t.f.constraintsNote)}</small></dd></dl>${factors}${d.inMap ? `<p><a href="../?lang=${lang}&layer=candidates&record=agripv-parcel-${encodeURIComponent(d.id)}">${e(t.openInMap)}</a></p>` : ''}`;
@@ -265,6 +276,8 @@ function render() {
   document.getElementById('lang').textContent = T[lang].lang;
   const toDetail = document.getElementById('back-to-detail'); if (toDetail) toDetail.textContent = T[lang].viewDetails;
   document.getElementById('meta').textContent = meta ? T[lang].meta(meta) : '';
+  const credit = document.getElementById('names-credit');
+  if (credit) { credit.hidden = !(lang === 'en' && namesEn); if (namesEn && lang === 'en') credit.innerHTML = `${e(namesEn.credit)} <a href="${e(namesEn.sourceUrl)}" target="_blank" rel="noopener">Data.gov.il</a>`; }
   const mapStatus = document.getElementById('map-status');
   if (document.getElementById('map').hidden) {
     mapStatus.hidden = false;
@@ -279,7 +292,7 @@ function showLocality(locality, focus = false) {
   box.hidden = false;
   const heading = document.createElement('h2');
   heading.className = 'detail-h'; heading.id = 'detail-h'; heading.tabIndex = -1;
-  heading.textContent = [locality.locality, locality.authority].filter(Boolean).join(' · ');
+  heading.innerHTML = [locality.locality ? placeHtml(locality.locality, locality.authority) : '', locality.authority ? heHtml(locality.authority) : ''].filter(Boolean).join(' · ');
   const counts = document.createElement('p');
   counts.textContent = lang === 'he' ? `${locality.eligible} חלקות מועמדות מתוך ${locality.parcels}` : `${locality.eligible} candidate parcels out of ${locality.parcels}`;
   box.replaceChildren(heading, counts);
@@ -297,10 +310,10 @@ function search() {
   const q = norm(document.getElementById('q').value), ul = document.getElementById('results'), status = document.getElementById('search-status');
   if (!q) { ul.innerHTML = ''; ul.hidden = true; searchItems = []; status.textContent = ''; return; }
   const items = [];
-  if (/^\d+$/.test(q)) items.push({ label:`${T[lang].f.parcel} ${q}`, go:() => showParcel(Number(q), true, true, 'results') });
-  for (const L of localities) { if (items.length >= 12) break; if (norm(L.locality).includes(q) || norm(L.authority).includes(q)) items.push({ label:`${L.locality ?? '—'} · ${L.authority ?? ''} (${L.eligible}/${L.parcels})`, go:() => showLocality(L, true) }); }
+  if (/^\d+$/.test(q)) items.push({ html:e(`${T[lang].f.parcel} ${q}`), go:() => showParcel(Number(q), true, true, 'results') });
+  for (const L of localities) { if (items.length >= 12) break; const en = nameEn(L.locality, L.authority); if (norm(L.locality).includes(q) || norm(L.authority).includes(q) || (en && norm(en).includes(q))) items.push({ html:`${L.locality ? placeHtml(L.locality, L.authority) : '—'} · ${L.authority ? heHtml(L.authority) : ''} (${L.eligible}/${L.parcels})`, go:() => showLocality(L, true) }); }
   searchItems = items; ul.hidden = !items.length;
-  ul.innerHTML = items.map((x, i) => `<li><button type="button" class="result" data-i="${i}">${e(x.label)}</button></li>`).join('');
+  ul.innerHTML = items.map((x, i) => `<li><button type="button" class="result" data-i="${i}">${x.html}</button></li>`).join('');
   ul.querySelectorAll('button').forEach(b => { b.onclick = () => searchItems[b.dataset.i]?.go(); b.onkeydown = ev => resultKey(ev, Number(b.dataset.i)); });
   status.textContent = T[lang].resultsCount(items.length);
 }
@@ -366,6 +379,7 @@ getJSON('meta.json').then(m => { meta = m; render(); }).catch(() => {
   document.getElementById('meta').textContent = lang === 'he' ? 'נתוני המקור לא נטענו.' : 'Source totals could not be loaded.';
 });
 getJSON('localities.json').then(l => { localities = l; search(); }).catch(() => {});
+getJSON('locality-names-en.json').then(n => { namesEn = n; render(); }).catch(() => {});
 initMap();
 </script>
 </body>

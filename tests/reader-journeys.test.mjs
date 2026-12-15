@@ -6,16 +6,19 @@ import fs from 'node:fs';
 const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
 test('Every Farm Field has an English and a Hebrew URL, linked both ways in the page and the sitemap', () => {
-  const head = read('fields/index.html');
-  for (const [lang, href] of [['en', 'https://agripv.spfi.co.il/fields/'], ['he', 'https://agripv.spfi.co.il/fields/?lang=he'], ['x-default', 'https://agripv.spfi.co.il/fields/']])
-    assert.ok(head.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), lang);
-  assert.match(head, /function syncHead\(\)/);
+  const EN = 'https://agripv.spfi.co.il/fields/', HE = 'https://agripv.spfi.co.il/fields/he/';
+  for (const file of ['fields/index.html', 'fields/he/index.html']) {
+    const head = read(file);
+    for (const [lang, href] of [['en', EN], ['he', HE], ['x-default', EN]])
+      assert.ok(head.includes(`<link rel="alternate" hreflang="${lang}" href="${href}">`), file + ' ' + lang);
+  }
+  assert.match(read('fields/index.html'), /function syncHead\(\)/);
   const sitemap = read('sitemap.xml');
-  for (const loc of ['https://agripv.spfi.co.il/fields/', 'https://agripv.spfi.co.il/fields/?lang=he']) {
+  assert.ok(!sitemap.includes('fields/?lang=he'));
+  for (const loc of [EN, HE]) {
     const entry = sitemap.match(new RegExp(`<url><loc>${loc.replace(/[?.]/g, '\\$&')}</loc>(.*?)</url>`));
     assert.ok(entry, loc);
-    assert.match(entry[1], /hreflang="en" href="https:\/\/agripv\.spfi\.co\.il\/fields\/"/);
-    assert.match(entry[1], /hreflang="he" href="https:\/\/agripv\.spfi\.co\.il\/fields\/\?lang=he"/);
+    assert.ok(entry[1].includes(`hreflang="en" href="${EN}"`) && entry[1].includes(`hreflang="he" href="${HE}"`), loc);
   }
 });
 

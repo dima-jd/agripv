@@ -101,3 +101,10 @@ export function drawRecords(map, rows, onSelect, lang, cwOf) {
   }
   return { group, failed, overview };
 }
+
+/** Counts per colour key for the dashboard overview: [{color, label, count}], in legend order. */
+export function breakdown(layer, rows, lang, cwOf) {
+  const table = PALETTE[layer] || {}, counts = Object.fromEntries(Object.keys(table).map(k => [k, 0]));
+  for (const r of rows) { const k = keyFor(r, cwOf); if (k in counts) counts[k]++; }
+  return Object.entries(table).map(([k, [color, en, he]]) => ({ key: k, color, label: lang === 'he' ? he : en, count: counts[k] }));
+}

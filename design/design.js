@@ -5,6 +5,7 @@ import { planSVG, sectionSVG } from './draw.js';
 import { recommend, fitLabel } from './recommend.js';
 import { controls, clampSettings, yieldFor, PARAM } from './settings.js';
 import { explainSection, evidenceLadder } from './explain.js';
+import { rankLabel, setShortlist } from '../shortlist.js';
 const SHADE = { tolerant: ['Tolerates moderate shade', 'עמיד לצל מתון'], moderate: ['Some yield loss under shade', 'אובדן יבול מסוים בצל'], sensitive: ['Shade-sensitive', 'רגיש לצל'], unknown: ['Not enough evidence', 'אין די ראיות'] };
 const CITE = { laub2022: 'Laub et al. 2022, Agron. Sustain. Dev.', schweiger2023: 'Schweiger et al. 2023, Plants People Planet', pataczek2023: 'Pataczek et al. 2023, Physiol. Plant.', fraunhofer2017: 'Fraunhofer ISE 2017, Heggelbach trial' };
 
@@ -28,6 +29,7 @@ async function load() {
   const r = await fetch('../data/candidates.json');
   if (!r.ok) throw new Error('data');
   const d = await r.json();
+  setShortlist(d);
   field = d.features.find(f => f.properties.candidateId === id);
   if (field) local = toLocal(field.geometry);
 }
@@ -63,7 +65,7 @@ function render() {
   const yieldK = yieldFor(v, p.designYield);
   const mwh = yieldK ? F.kWp * yieldK / 1000 : null;
   const crop = lang === 'he' ? p.crop : (p.cropNameEn || p.crop);
-  document.title = t(`Concept designs · screening rank #${p.screeningRank} — AgriPV Israel`, `תכנוני קונספט · מקום ${p.screeningRank} בדירוג — AgriPV ישראל`);
+  document.title = `${t('Concept designs', 'תכנוני קונספט')} · ${rankLabel(p.screeningRank, lang, true)} — ${t('AgriPV Israel', 'AgriPV ישראל')}`;
 
   const all = KEYS.map(k => { const Lk = layout(local, VARIANTS[k]), sk = sectionOf(VARIANTS[k]), yk = yieldFor(VARIANTS[k], p.designYield); return { k, L: Lk, s: sk, mwh: yk ? Lk.figures.kWp * yk / 1000 : null }; });
   const compare = `<div class="compare-wrap"><table class="compare"><caption>${t('All variants on this field (default settings)', 'כל החלופות בחלקה זו (הגדרות ברירת מחדל)')}</caption><thead><tr><th scope="col">${t('Variant', 'חלופה')}</th><th scope="col">${t('Capacity', 'הספק')}</th><th scope="col">${t('Output per year', 'תפוקה שנתית')}</th><th scope="col">${t('Panel cover', 'כיסוי')}</th><th scope="col">${t('Heights', 'גבהים')}</th><th scope="col">${t('Crop fit (screening)', 'התאמה לגידול (סינון)')}</th></tr></thead><tbody>${all.map(a => `<tr${a.k === variantKey ? ' class="cur"' : ''}><th scope="row">${a.k}. ${e(VARIANTS[a.k].name[lang === 'he' ? 1 : 0])}</th><td>${num(a.L.figures.kWp / 1000, 1)} MWp</td><td>${a.mwh ? num(a.mwh / 1000, 1) + ' GWh' : t('unknown', 'לא ידוע')}</td><td>${num(a.L.figures.cover * 100, 1)}%</td><td>${num(a.s.lowerEdge, 1)}–${num(a.s.top, 1)}${m()}</td><td><span class="fit fit-${rec.fits[a.k].fit}">${e(fitLabel(rec.fits[a.k].fit, lang))}</span></td></tr>`).join('')}</tbody></table></div>`;
@@ -89,7 +91,7 @@ function render() {
   main.innerHTML = `
   <p class="concept-flag" role="note"><strong>${t('Concept for research, not for construction.', 'קונספט למחקר, לא לביצוע.')}</strong> ${t('Generic layout from the field outline and the national AgriPV plan’s rules. A real design needs a licensed engineer, a site survey, the landowner and the network operator.', 'פריסה כללית לפי גבול החלקה וכללי התוכנית הארצית לאגרו-וולטאיקה. תכנון אמיתי דורש מהנדס מוסמך, סקר אתר, את בעל הקרקע ואת מפעיל הרשת.')}</p>
   <h1>${t('Concept designs', 'תכנוני קונספט')}</h1>
-  <p class="design-sub">${t(`Screening rank #${p.screeningRank}`, `מקום ${p.screeningRank} בדירוג הסינון`)} · ${e(crop)} · ${num(p.areaDunam, 1)} ${t('dunam in the register', 'דונם ברישום')} · ${e(p.locality || '')}</p>
+  <p class="design-sub">${t('Screening only · not a planned project', 'סינון בלבד · לא פרויקט מתוכנן')} · ${e(rankLabel(p.screeningRank, lang))} · ${e(crop)} · ${num(p.areaDunam, 1)} ${t('dunam in the register', 'דונם ברישום')} · ${e(p.locality || '')}</p>
   ${compare}
   <div class="v-tabs" role="tablist" aria-label="${t('Design variant', 'חלופת תכנון')}">${tabs}</div>
   <section class="v-panel" role="tabpanel" aria-labelledby="v-title">

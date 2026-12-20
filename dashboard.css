@@ -231,3 +231,7 @@ body.dash{
   .dash dialog#detail{background:var(--bg)}
 }
 @media (prefers-reduced-motion:reduce){.dash .map-site-nav,.dash .map-services{transition:none}}
+
+.dash .screening-only{background:transparent;color:var(--fg,#e5e3dc);border-color:#d9a400;border-radius:0}
+.dash .screening-only span{color:var(--muted)}
+.dash .layer-dates,.dash .layer-dates dt,.dash .layer-dates .minor{color:var(--muted)}.dash .layer-dates dd{color:var(--fg,#e5e3dc)}

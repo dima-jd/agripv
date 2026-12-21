@@ -1,8 +1,7 @@
 // Dashboard shell for the map page: floating panels that can be moved,
 // folded and reset, an overview panel with counts, and a quiet coordinate
-// readout. Layout follows the SAD AGE radio screen: graphite, small mono
-// labels, thin lines, corner brackets. map.js owns the data; this module only
-// owns layout and the overview markup.
+// readout, in the site's light palette. map.js owns the data; this module
+// only owns layout and the overview markup.
 
 const KEY = 'agripv.layout.v1';
 const NARROW = '(max-width: 899px)';
@@ -20,7 +19,6 @@ const COPY = {
   show: ['Show panels', 'הצגת חלוניות'],
   reset: ['Reset layout', 'איפוס הפריסה'],
   resetDone: ['Layout reset.', 'הפריסה אופסה.'],
-  light: ['Light map', 'מפה בהירה'],
   moved: ['{p} moved.', '{p} הוזזה.'],
   shown: ['records shown', 'רשומות מוצגות'],
   ofLayer: ['of {n} in this layer', 'מתוך {n} בשכבה'],
@@ -94,7 +92,7 @@ function applySaved() {
 function announce(msg) { if (liveEl) { liveEl.textContent = ''; requestAnimationFrame(() => { liveEl.textContent = msg; }); } }
 
 export function resetLayout() {
-  state = { light: state.light };
+  state = {};
   write(state);
   applySaved();
   announce(t('resetDone'));
@@ -134,13 +132,6 @@ function bindDrag(dock) {
   dock.querySelector('.dock-fold').addEventListener('click', () => setFolded(dock, !dock.classList.contains('is-folded')));
 }
 
-function setLight(on, persist = true) {
-  document.body.classList.toggle('map-light', on);
-  const box = document.getElementById('light-map');
-  if (box) box.checked = on;
-  if (persist) { state.light = on; write(state); }
-}
-
 /** Relabel panel chrome when the language changes (called from renderChrome). */
 export function relabelDashboard(nextLang) {
   lang = nextLang;
@@ -154,7 +145,6 @@ export function relabelDashboard(nextLang) {
   if (menu) {
     menu.querySelector('.panels-heading').textContent = t('show');
     for (const box of menu.querySelectorAll('[data-show-dock]')) box.nextElementSibling.textContent = panelName(box.dataset.showDock);
-    menu.querySelector('#light-map').nextElementSibling.textContent = t('light');
     menu.querySelector('#reset-layout').textContent = t('reset');
     menu.querySelector('.panels-hint').textContent = t('hint');
   }
@@ -164,7 +154,7 @@ export function relabelDashboard(nextLang) {
 export function panelsMenuHTML(nextLang) {
   lang = nextLang;
   const ids = ['layers', 'results', 'overview'];
-  return `<div class="panels-control"><button class="panels-toggle micro" aria-expanded="false" aria-controls="panels-menu">${e(t('panels'))}</button><div id="panels-menu" class="panels-menu" hidden><p class="panels-heading micro">${e(t('show'))}</p>${ids.map(id => `<label><input type="checkbox" data-show-dock="${id}" ${state.hidden?.[id] ? '' : 'checked'}><span>${e(panelName(id))}</span></label>`).join('')}<label><input type="checkbox" id="light-map" ${state.light ? 'checked' : ''}><span>${e(t('light'))}</span></label><button id="reset-layout" class="micro">${e(t('reset'))}</button><p class="panels-hint">${e(t('hint'))}</p></div></div>`;
+  return `<div class="panels-control"><button class="panels-toggle micro" aria-expanded="false" aria-controls="panels-menu">${e(t('panels'))}</button><div id="panels-menu" class="panels-menu" hidden><p class="panels-heading micro">${e(t('show'))}</p>${ids.map(id => `<label><input type="checkbox" data-show-dock="${id}" ${state.hidden?.[id] ? '' : 'checked'}><span>${e(panelName(id))}</span></label>`).join('')}<button id="reset-layout" class="micro">${e(t('reset'))}</button><p class="panels-hint">${e(t('hint'))}</p></div></div>`;
 }
 
 /** Wire the panels menu after map.js renders the header. */
@@ -178,7 +168,6 @@ export function bindPanelsMenu() {
   docClose = close;
   if (!docBound) { docBound = true; document.addEventListener('click', () => docClose?.()); }
   menu.querySelectorAll('[data-show-dock]').forEach(box => { box.onchange = () => setHidden(box.dataset.showDock, !box.checked); });
-  document.getElementById('light-map').onchange = ev => setLight(ev.target.checked);
   document.getElementById('reset-layout').onclick = () => { resetLayout(); };
 }
 
@@ -214,7 +203,6 @@ export function initDashboard(map, nextLang) {
   liveEl = document.getElementById('layout-live');
   docks().forEach(bindDrag);
   applySaved();
-  setLight(!!state.light, false);
   relabelDashboard(lang);
   coords(map);
   // Zoom sits on the side away from the results panel (bottom-start), so it follows the text direction.

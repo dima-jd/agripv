@@ -1,8 +1,8 @@
 {
   "reviewedAt": "2026-09-13",
-  "planningSourceLastEditAt": "2026-12-11T10:06:40.005Z",
+  "planningSourceLastEditAt": null,
   "planningBatchId": "agro-2026-12-13-001",
-  "planningRetrievedAt": "2026-12-13T18:35:51.827Z",
+  "planningRetrievedAt": "2026-12-25T14:56:38.000Z",
   "potentialSnapshot": "solar-potential-2026-09-04-001",
   "candidatesSnapshotAt": "2026-12-13T18:36:27.701Z",
   "candidatesMethodology": "agripv-screening/3.0.0",
@@ -41,7 +41,7 @@
   },
   "counts": {
     "projects": 19,
-    "plans": 122,
+    "plans": 129,
     "candidates": 500,
     "pvplans": 153,
     "storage": 32,

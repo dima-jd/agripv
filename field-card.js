@@ -56,7 +56,7 @@ export function fieldCardHTML(r,registry,lang,outcomes){
  const opCodes=['operational','pilot_operational','commissioned'],buildCodes=['construction','under_construction','permitting_procurement','permits_procurement'];
  const now=opCodes.includes(stageCode)?3:buildCodes.includes(stageCode)?2:approved?1:0;
  const steps=[[t('Submitted','הוגש'),null],[t('Approved','אושר'),approved],[t('Build / grid','הקמה / רשת'),grid?.date],[t('Operating','פעיל'),opCodes.includes(stageCode)?c?.observedAt:null]];
- const stepHTML=steps.map(([lab,d],i)=>{const cls=i===now?'now':(d||i<now)?'done':'';const sub=i===3&&opCodes.includes(stageCode)?t('Reported','לפי דיווח'):d?day(d):i<now?t('Date unknown','מועד לא ידוע'):t('Not yet','עדיין לא');return `<div class="step${cls?' '+cls:''}"><b>${e(lab)}</b><span>${e(sub)}</span></div>`;}).join('');
+ const stepHTML=steps.map(([lab,d],i)=>{const cls=i===now?'now':(d||i<now)?'done':'';const sub=i===3&&opCodes.includes(stageCode)?t('Reported','לפי דיווח'):d?day(d):i===0?'':i<now?t('Date unknown','מועד לא ידוע'):t('Not yet','עדיין לא');return `<div class="step${cls?' '+cls:''}"><b>${e(lab)}</b><span>${e(sub)}</span></div>`;}).join('');
  const stepNote=t(`Approval date from the planning register${grid?'; grid date from the Electricity Authority register entry in this record':''}. “Operating” is the reported stage, with its newest source dated ${day(c?.observedAt)||'—'}.`,`תאריך האישור ממרשם התכנון${grid?'; תאריך הרשת מרשומת רשות החשמל ברשומה':''}. ״פעיל״ הוא השלב המדווח, והמקור החדש ביותר מתוארך ל־${day(c?.observedAt)||'—'}.`);
  // measured agriculture
  const agri=obs.filter(o=>o.dimensionCode==='agricultural_output'&&o.dataType==='quantitative');

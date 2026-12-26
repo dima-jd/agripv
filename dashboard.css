@@ -227,7 +227,24 @@ body.dash{
   .dash .coord-readout{display:none}
   .dash .leaflet-bottom .leaflet-control-zoom{margin-bottom:28px}
   .dash dialog#detail{background:#fff}
+  /* Phones: panels menu spans the screen width instead of hanging off the Panels button (round 155). */
+  .dash .panels-control{position:static}
+  .dash .panels-menu{top:56px;inset-inline:12px;width:auto;max-width:calc(100vw - 24px)}
+  /* One scroll area on phones: results run in the page, not in nested boxes; results come right after the layer controls. */
+  .dash .dock-results .dock-body{max-height:none;overflow:visible}
+  .dash .map-layout #list{max-height:none;overflow:visible}
+  .dash .dock-layers{order:1}.dash .dock-results{order:2}.dash .dock-overview{order:3}
+  /* Larger touch targets. */
+  .dash #map-header .language button{min-height:30px}
+  .dash .dock-fold{min-width:36px;min-height:36px}
   .dash .dock{border-radius:6px}
+}
+/* Narrow phones (320 to 380 px): keep the header inside the screen. */
+@media (max-width:380px){
+  .dash #map-header .header-row{gap:6px;padding:0 8px}
+  .dash .brand-word{display:none}
+  .dash .panels-toggle{padding:0 8px}
+  .dash #map-header .language button{padding:4px 7px}
 }
 @media (prefers-reduced-motion:reduce){.dash .map-site-nav,.dash .map-services{transition:none}}
 

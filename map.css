@@ -138,4 +138,9 @@ dialog#detail.side{position:fixed;margin:0;inset-block:var(--map-header-height,1
 .coverage-inset dt{font-size:.82rem}
 .coverage-inset dd{margin:0;font-weight:600}
 .detail-language{display:none}
-@media(max-width:700px){dialog#detail:not(.side) .detail-language{display:flex;gap:4px;margin:0 0 10px;width:max-content}dialog#detail:not(.side) .detail-language button{padding:5px 9px}}
+/* Phones: the project panel is a modal dialog. Its close button and language switch sit in a bar that stays at the top while the record scrolls. */
+dialog#detail:not(.side){padding:0 24px 32px}
+dialog#detail:not(.side) .detail-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 -24px 10px;padding:6px 16px;background:#fff;border-bottom:1px solid #e7ecec}
+dialog#detail:not(.side) .detail-bar .close{position:static;order:2;width:44px;height:44px;line-height:1;font-size:28px}
+dialog#detail:not(.side) .detail-language{display:flex;gap:4px;width:max-content}
+dialog#detail:not(.side) .detail-language button{min-height:36px;padding:6px 12px}

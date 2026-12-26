@@ -7,3 +7,4 @@ dialog#detail.fc-mode{padding:0!important;background:#F4F5EC;width:510px!importa
 @media(max-width:700px){dialog#detail.fc-mode .field-card{position:static;height:auto;border:0;border-radius:0;box-shadow:none}}
 
 #detail-content .field-card .title,#detail-content .field-card .tile b,#detail-content .field-card .evidence .big{font-family:'Space Grotesk','Assistant',sans-serif}
+#detail-content .field-card .topline{background:none;color:inherit;letter-spacing:normal;font-size:inherit}#detail-content .field-card .eyebrow{display:block}#detail-content .field-card .eyebrow:before{content:none}

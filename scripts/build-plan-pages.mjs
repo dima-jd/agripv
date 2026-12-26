@@ -197,6 +197,8 @@ const write=(p,s)=>{mkdirSync(dirname(p),{recursive:true});writeFileSync(p,s);};
 write(join(out,'index.html'),indexPage('en'));write(join(out,'he','index.html'),indexPage('he'));
 for(const r of records){write(join(out,r.slug,'index.html'),planPage(r,'en'));write(join(out,r.slug,'he','index.html'),planPage(r,'he'));}
 
+// English locality names for the map's field cards (plans and candidate fields), from the same table as these pages
+{const cand=JSON.parse(readFileSync(join(root,'data/candidates.json'),'utf8'));const need=new Set([...records.flatMap(r=>r.locs),...(cand.features||[]).map(f=>f.properties?.locality).filter(Boolean)]);const names={};for(const n of [...need].sort())if(enName[n])names[n]=enName[n];writeFileSync(join(root,'data/locality-en.json'),JSON.stringify({credit:loc.credit,creditHe:loc.creditHe,names})+'\n');}
 // sitemap: keep existing non-plan entries, then add plan pages
 const sm=readFileSync(join(root,'sitemap.xml'),'utf8').replace(/\n? <url><loc>https:\/\/agripv\.spfi\.co\.il\/plans\/[\s\S]*?<\/url>/g,'');
 const entry=(a,b,at=regAt)=>[a,b].map(u=>` <url><loc>${u}</loc><lastmod>${at}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${a}"/><xhtml:link rel="alternate" hreflang="he" href="${b}"/></url>`).join('\n');

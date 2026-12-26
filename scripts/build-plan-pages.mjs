@@ -38,9 +38,14 @@ const typeEn={'מפורטת':'Detailed plan','תמ"א':'National outline plan','
 const subTypeEn={'תכנית מתאר מקומית':'Local outline plan','תכנית מפורטת':'Detailed plan','תכנית מתאר ארצית':'National outline plan','תכנית מתאר מקומית בסמכות ארצית לפי תיקון 132 לחוק':'Local outline plan under national authority (amendment 132)','תכנית לתשתית לאומית':'National infrastructure plan'};
 const distInfo={'צפון':['Northern District','מחוז צפון'],'דרום':['Southern District','מחוז דרום'],'חיפה':['Haifa District','מחוז חיפה'],'ירושלים':['Jerusalem District','מחוז ירושלים'],'מרכז':['Central District','מחוז מרכז']};
 
-const addedSet=new Set((plans.amendments||[]).flatMap(a=>a.added||[]));
+const completedSet=new Set((plans.amendments||[]).flatMap(a=>a.completed||[]));
+const addedSet=new Set((plans.amendments||[]).flatMap(a=>a.added||[]).filter(n=>!completedSet.has(n)));
 const instEn={'צפון':'Northern District committee','דרום':'Southern District committee','חיפה':'Haifa District committee','ירושלים':'Jerusalem District committee','מרכז':'Central District committee','מטה':'Planning Administration headquarters'};
-const regAt=plans.amendments?.at(-1)?.registerReadAt?.slice(0,10)||plans.retrievedAt?.slice(0,10);
+const fullAmend=(plans.amendments||[]).filter(a=>!a.completed);
+const regAt=fullAmend.at(-1)?.registerReadAt?.slice(0,10)||plans.retrievedAt?.slice(0,10);
+const readAtBy={};for(const a of plans.amendments||[])for(const n of a.completed||[])readAtBy[n]=a.registerReadAt.slice(0,10);
+const lastRead=[regAt,...Object.values(readAtBy)].sort().at(-1);
+const readOf=r=>readAtBy[r.planNumber]||regAt;
 const spatialBy=Object.fromEntries(spatial.records.map(r=>[r.officialPlanId,r]));
 const projectBy=Object.fromEntries(projects.map(p=>[p.projectId,p]));
 
@@ -130,7 +135,7 @@ function head({lang,title,desc,url,alt,ld}){
 <style>${css}</style></head><body>
 <div class="top"><a class="brand" href="${lang==='he'?SITE+'/?lang=he':SITE+'/'}">${lang==='he'?'AgriPV ישראל':'AgriPV Israel'}</a><a href="${lang==='he'?alt.en:alt.he}" hreflang="${lang==='he'?'en':'he'}" lang="${lang==='he'?'en':'he'}">${lang==='he'?'English':'עברית'}</a></div><main>`;
 }
-const foot=lang=>`<footer>${lang==='he'?`מקור: מינהל התכנון, שכבת AGRO, נקראה ב־${fmtDay(regAt,'he')}. למידע מחייב יש לפנות לרשומה הרשמית במבא״ת. שמות היישובים: הלמ״ס, קובץ היישובים 2023. עמוד של <a href="${SPFI}/he/">SPFI</a>.`:`Source: Israel Planning Administration (מינהל התכנון), AGRO layer, read on ${fmtDay(regAt,'en')}. For authoritative or legally binding information, use the official record on Mavat. Locality names: Israel Central Bureau of Statistics, Localities 2023; some spellings by SPFI. A page by <a href="${SPFI}/en/">SPFI</a>.`}</footer></main></body></html>\n`;
+const foot=(lang,at=regAt)=>`<footer>${lang==='he'?`מקור: מינהל התכנון, שכבת AGRO, נקראה ב־${fmtDay(at,'he')}. למידע מחייב יש לפנות לרשומה הרשמית במבא״ת. שמות היישובים: הלמ״ס, קובץ היישובים 2023. עמוד של <a href="${SPFI}/he/">SPFI</a>.`:`Source: Israel Planning Administration (מינהל התכנון), AGRO layer, read on ${fmtDay(at,'en')}. For authoritative or legally binding information, use the official record on Mavat. Locality names: Israel Central Bureau of Statistics, Localities 2023; some spellings by SPFI. A page by <a href="${SPFI}/en/">SPFI</a>.`}</footer></main></body></html>\n`;
 
 function planPage(r,lang){
  const he=lang==='he';const nameL=he?labelHe(r):labelEn(r);const st=r.st;const url=pageURL(r,lang);const alt={en:pageURL(r,'en'),he:pageURL(r,'he')};
@@ -138,12 +143,12 @@ function planPage(r,lang){
  const title=r.national?(he?`${nameL} ${r.planNumber} במרשם האגרו־וולטאי: ${st.he} | AgriPV ישראל`:`${nameL} ${r.planNumber} in the AgriPV register: ${st.en} | AgriPV Israel`):he?`תוכנית אגרו־וולטאית ${nameL} ${r.planNumber}: ${st.he} | AgriPV ישראל`:`${nameL} agrivoltaic plan ${r.planNumber}: ${st.en} | AgriPV Israel`;
  const desc=he?`תוכנית אתר אגרו־וולטאי ${nameL}${areaTxt?`, ${areaTxt} דונם`:''}${r.distHe?`, ${r.distHe}`:''}. סטטוס רשמי: ${st.he}${stDate?` (${stDate})`:''}. מועדים, קווי מתאר, מפה וקישור לרשומה הרשמית.`:`Agrivoltaic (AgriPV) site plan ${r.planNumber} at ${nameL}${areaTxt?`, ${areaTxt} dunam`:''}${r.distEn?` in the ${r.distEn}`:''}. Official status: ${st.en}${stDate?` (${stDate})`:''}. Dates, outline, map and the official record.`;
  const ld={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:he?'AgriPV ישראל':'AgriPV Israel',item:he?SITE+'/?lang=he':SITE+'/'},{'@type':'ListItem',position:2,name:he?'כל התוכניות':'All plans',item:`${SITE}/plans/${he?'he/':''}`},{'@type':'ListItem',position:3,name:`${nameL} ${r.planNumber}`,item:url}]},
-  {'@type':'WebPage',name:title,url,inLanguage:lang,dateModified:regAt,isPartOf:{'@type':'WebSite',name:'AgriPV Israel',url:SITE+'/'},about:{'@type':'Place',name:`${nameL} ${he?'תוכנית':'plan'} ${r.planNumber}`,...(r.c?{geo:{'@type':'GeoCoordinates',latitude:r.c[1],longitude:r.c[0]}}:{})}}]};
+  {'@type':'WebPage',name:title,url,inLanguage:lang,dateModified:readOf(r),isPartOf:{'@type':'WebSite',name:'AgriPV Israel',url:SITE+'/'},about:{'@type':'Place',name:`${nameL} ${he?'תוכנית':'plan'} ${r.planNumber}`,...(r.c?{geo:{'@type':'GeoCoordinates',latitude:r.c[1],longitude:r.c[0]}}:{})}}]};
  const lead=he
   ?`זו רשומת התכנון הרשמית של תוכנית לאתר אגרו־וולטאי${areaTxt?` בשטח ${areaTxt} דונם`:''}${r.locs.length&&!r.national?` ב${esc(r.locs.join(', '))}`:''}${r.regions.length===1?`, במרחב התכנון ${esc(r.regions[0])}`:''}${r.distHe?` (${esc(r.distHe)})`:''}. מינהל התכנון מסווג אותה כ״${esc(r.stage)}״${r.sub?`, ${esc(r.sub)}`:''}${stDate?`, בסטטוס מ־${esc(stDate)}`:''}. רשומת תכנון מראה מה מותר לבנות, לא מה נבנה.`
   :`This is the official planning record for an agrivoltaic site plan${areaTxt?` of ${areaTxt} dunam`:''}${r.locsEn.length&&!r.national?` at ${esc(nameL)}`:''}${r.distEn?`, ${r.golan||r.national?'':'in the '}${esc(r.distEn)}`:''}. The Planning Administration lists it as ${esc(r.stage)} (${esc(st.en)})${r.sub?`, ${esc(r.sub)} (${esc(subEn[r.sub]||'')})`:''}${stDate?`, with the status dated ${esc(stDate)}`:''}. A planning record shows what may be built, not what has been built.`;
  const figs=[[`<span class="badge" style="background:${st.tone}">${esc(he?st.he:st.en)}</span>`,he?'סטטוס רשמי':'Official status'],[areaTxt?`${areaTxt}`:'—',he?'דונם בתוכנית':'dunam in the plan'],[stDate||'—',he?'תאריך הסטטוס':'Status date'],[esc((he?r.distHe:r.distEn)||'—'),he?'מחוז':'District']];
- const stepsHTML=`<ol class="steps">${steps.map(([k,en,heL])=>`<li class="${r.dates[k]?'done':''}"><b>${he?heL:en}</b><span>${r.dates[k]?esc(fmtDay(r.dates[k],lang)):r.partial?(he?'לא בתמצית שבידינו':'not in our extract'):(he?'אין תאריך':'no date')}</span></li>`).join('')}</ol>`;
+ const stepsHTML=`<ol class="steps">${steps.map(([k,en,heL])=>`<li class="${r.dates[k]?'done':''}"><b>${he?heL:en}</b><span>${r.dates[k]?esc(fmtDay(r.dates[k],lang)):k==='approval'&&r.sub==='הופק נוסח אישור'?(he?'נוסח האישור הופק; תאריך הפרסום ברשומות עוד לא במרשם':'approval text issued; gazette date not yet in the register'):r.partial?(he?'לא בתמצית שבידינו':'not in our extract'):(he?'אין תאריך':'no date')}</span></li>`).join('')}</ol>`;
  const det=[[he?'שם רשמי':'Official name (Hebrew)',r.name&&`<span lang="he" dir="rtl">${esc(r.name)}</span>`],[he?'מספר תוכנית':'Plan number',esc(r.planNumber)],[he?'סוג תוכנית':'Plan type',r.subType&&(he?esc(r.subType):`${esc(subTypeEn[r.subType]||typeEn[r.type]||'')} <span lang="he" class="official">(${esc(r.subType)})</span>`)],[he?'סמכות':'Approving authority',r.auth&&(he?esc(r.auth):`${esc(authEn[r.auth]||r.auth)}`)],[he?'מוסד תכנון':'Planning institution',r.inst&&(he?esc(r.inst):esc(instEn[r.inst]||r.inst))],[he?'מרחב תכנון':'Planning area (Hebrew)',r.regions.length&&`<span lang="he">${esc(r.regions.join(', '))}</span>`],[he?'ייעודי קרקע':'Land-use designations (Hebrew)',r.uses.length&&`<span lang="he">${esc(r.uses.join(', '))}</span>`],[he?'יישובים':'Localities',r.locs.length&&(he?esc(r.locs.join(', ')):esc(r.locs.map(l=>enName[l]||l).join(', ')))]].filter(x=>x[1]);
  const unknown=he
   ?`<p class="unknown"><b>מה SPFI עוד לא יודעת:</b> ${r.spatial?.constructionWatch?.category==='observed_physical'?'':'האם נבנו באתר פאנלים והאם מעבדים בו חקלאות; '}מה ההספק המתוכנן במגה־ואט; האם ומתי יקבל האתר חיבור לרשת; ומי מחזיק בזכויות בקרקע. הרשומה במרשם התכנון אינה מספקת אף אחד מהנתונים האלה.</p>`
@@ -165,7 +170,7 @@ ${nearby(r,lang)}
 <li><a href="${SPFI}/${lang}/agrivoltaics/">${he?'אגרו־וולטאי בישראל: תוכניות, כללים וניסויי גידול':'Agrivoltaics in Israel: plans, rules and crop trials'}</a></li>
 <li><a href="${SPFI}/${lang}/article-agripv-largest-plans-map/">${he?'איפה ישראל מתכננת את שדות האגרו־וולטאי הגדולים':'Where Israel plans its largest AgriPV fields'}</a></li>
 <li><a href="${SPFI}/${lang}/article-agripv-optimal-cultivation-rules/">${he?'לאגרו-וולטאי יש שופט: הכללים לגידול מתחת לפאנלים':'AgriPV gets a referee: the rules for farming under the panels'}</a></li></ul>
-`+foot(lang);
+`+foot(lang,readOf(r));
 }
 
 function indexPage(lang){
@@ -173,7 +178,7 @@ function indexPage(lang){
  const counts={approved:0,deposited:0,threshold:0,other:0};records.forEach(r=>counts[r.st.key]++);const n=records.length;
  const title=he?`כל ${n} התוכניות לאגרו־וולטאי במרשם התכנון | AgriPV ישראל`:`All ${n} agrivoltaic plans in Israel's planning register | AgriPV Israel`;
  const desc=he?`${n} תוכניות לאתרים אגרו־וולטאיים בשכבת AGRO של מינהל התכנון: ${counts.approved} מאושרות, ${counts.deposited} בהפקדה, ${counts.threshold} עמדו בתנאי הסף. עמוד לכל תוכנית, לפי מחוז.`:`${n} agrivoltaic site plans in the Planning Administration's AGRO layer: ${counts.approved} approved, ${counts.deposited} deposited for objections, ${counts.threshold} past the threshold check. One page per plan, by district.`;
- const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,url,inLanguage:lang,dateModified:regAt,hasPart:records.map(r=>({'@type':'WebPage',url:pageURL(r,lang)}))};
+ const ld={'@context':'https://schema.org','@type':'CollectionPage',name:title,url,inLanguage:lang,dateModified:lastRead,hasPart:records.map(r=>({'@type':'WebPage',url:pageURL(r,lang)}))};
  const order=['approved','deposited','threshold'];const tone=Object.fromEntries(Object.values(statusInfo).map(s=>[s.key,s.tone]));const lab=Object.fromEntries(Object.values(statusInfo).map(s=>[s.key,he?s.he:s.en]));
  const groups={};for(const r of records){const k=r.national?(he?'ארציות':'National'):(he?r.distHe:r.distEn)||'—';(groups[k]??=[]).push(r);}
  const gk=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
@@ -194,7 +199,7 @@ for(const r of records){write(join(out,r.slug,'index.html'),planPage(r,'en'));wr
 
 // sitemap: keep existing non-plan entries, then add plan pages
 const sm=readFileSync(join(root,'sitemap.xml'),'utf8').replace(/\n? <url><loc>https:\/\/agripv\.spfi\.co\.il\/plans\/[\s\S]*?<\/url>/g,'');
-const entry=(a,b)=>[a,b].map(u=>` <url><loc>${u}</loc><lastmod>${regAt}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${a}"/><xhtml:link rel="alternate" hreflang="he" href="${b}"/></url>`).join('\n');
-const add=[entry(`${SITE}/plans/`,`${SITE}/plans/he/`),...records.map(r=>entry(pageURL(r,'en'),pageURL(r,'he')))].join('\n');
+const entry=(a,b,at=regAt)=>[a,b].map(u=>` <url><loc>${u}</loc><lastmod>${at}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${a}"/><xhtml:link rel="alternate" hreflang="he" href="${b}"/></url>`).join('\n');
+const add=[entry(`${SITE}/plans/`,`${SITE}/plans/he/`,lastRead),...records.map(r=>entry(pageURL(r,'en'),pageURL(r,'he'),readOf(r)))].join('\n');
 writeFileSync(join(root,'sitemap.xml'),sm.replace('</urlset>',add+'\n</urlset>'));
 console.log(`plan pages: ${records.length} plans, ${records.length*2+2} pages`);

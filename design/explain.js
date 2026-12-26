@@ -62,7 +62,7 @@ const FLOW = {
 /**
  * Builds the section. ctx: { v, L, F, sec, comp, p, rec, lang, t, num, mwh, yieldK }
  */
-export function explainSection(ctx) {
+export function explainParts(ctx) {
   const { v, L, F, sec, comp, p, rec, lang, t, num, mwh } = ctx;
   const he = lang === 'he', rtl = he, k = v.key, i = he ? 1 : 0;
   const m = t(' m', ' מ׳'), dun = a => `${num(a / 1000, 1)} ${t('dunam', 'דונם')}`;
@@ -152,40 +152,55 @@ export function explainSection(ctx) {
       <p>${t(`The Ministry record lists this field as irrigated with ${w[0]}. A share of the panels’ output could run the irrigation pumps, and water storage lets pumping follow the sun.`, `ברשומת משרד החקלאות החלקה מושקית ב${w[1]}. חלק מתפוקת הפאנלים יכול להפעיל את משאבות ההשקיה, ואגירת מים מאפשרת לשאוב בשעות השמש.`)}</p>
       <ul class="kvlist"><li>${t('Pumps and storage are not part of this concept’s figures.', 'משאבות ואגירה אינן חלק מנתוני הקונספט.')}</li><li>${t('Using the power on the farm needs a different connection design (behind the meter) from the grid sale shown above, agreed with the network operator.', 'שימוש בחשמל בחווה דורש תכנון חיבור אחר (מאחורי המונה) מהמכירה לרשת שמוצגת למעלה, בתיאום עם מפעיל הרשת.')}</li></ul></div></div></section>` : '';
 
-  return `<section class="explain" aria-labelledby="ex-title">
-  <h2 id="ex-title">${t('How this concept works', 'איך הקונספט עובד')}</h2>
-  <p class="v-desc">${t(`Illustrated guide to concept ${k} on this ${e(crop)} field, ${dun(F.fieldArea)} as drawn from its outline. Drawings are schematic and drawn to this concept’s heights and row pitch.`, `מדריך מאויר לקונספט ${k} בחלקת ${e(crop)}, ${dun(F.fieldArea)} לפי הגבול המשורטט. האיורים סכמטיים ומשורטטים לפי הגבהים ומרווח השורות של הקונספט.`)}</p>
-
-  <section class="ex-card"><h3>${t('System type', 'סוג המערכת')}</h3>
+  return {
+    intro: `<p class="v-desc">${t(`Illustrated guide to concept ${k} on this ${e(crop)} field, ${dun(F.fieldArea)} as drawn from its outline. Drawings are schematic and drawn to this concept’s heights and row pitch.`, `מדריך מאויר לקונספט ${k} בחלקת ${e(crop)}, ${dun(F.fieldArea)} לפי הגבול המשורטט. האיורים סכמטיים ומשורטטים לפי הגבהים ומרווח השורות של הקונספט.`)}</p>
+`,
+    system: `<section class="ex-card"><h3>${t('System type', 'סוג המערכת')}</h3>
     <ul class="sys-list">${thumbs}</ul>
-    <p><strong>${k}. ${e(v.name[i])}:</strong> ${e(why)}</p></section>
-
-  <section class="ex-card"><h3>${t('The concept on this field', 'הקונספט בחלקה')}</h3>
+    <p><strong>${k}. ${e(v.name[i])}:</strong> ${e(why)}</p></section>`,
+    onField: `<section class="ex-card"><h3>${t('The concept on this field', 'הקונספט בחלקה')}</h3>
     <div class="ex-scene">${scene}</div>
     <dl class="ex-key">
       <div><dt>A<sub>n</sub></dt><dd><b>${dun(A.an)}</b> ${t('cultivated', 'מעובד')} (${num(A.an / F.fieldArea * 100, 0)}%) · ${t('crop rows, including under the panels and the control plot', 'שורות הגידול, כולל מתחת לפאנלים וחלקת הביקורת')}</dd></div>
       <div><dt>A<sub>i</sub></dt><dd><b>${dun(A.ai)}</b> ${t('not cultivated', 'לא מעובד')} (${num(A.ai / F.fieldArea * 100, 0)}%) · ${e(aiText)}</dd></div>
       <div><dt>h</dt><dd>${e(heightLine)}</dd></div>
     </dl>
-    <p class="d-note">${t('2.1 m is the reference height for crop machinery under the modules in', '2.1 מ׳ הוא גובה הייחוס למיכון חקלאי מתחת לפאנלים לפי')} ${src('mite')}. ${t('Israel’s binding rule (TAMA 1/24) is in the cross-section above.', 'הכלל המחייב בישראל (תמ״א 1/24) מופיע בחתך למעלה.')}</p></section>
-
-  <section class="ex-card"><h3>${t('Farming and power on the same land', 'חקלאות וחשמל באותה קרקע')}</h3>${landUse}</section>
-
-  <section class="ex-card"><h3>${t('Inside a module', 'מבנה הפאנל')}</h3>
+    <p class="d-note">${t('2.1 m is the reference height for crop machinery under the modules in', '2.1 מ׳ הוא גובה הייחוס למיכון חקלאי מתחת לפאנלים לפי')} ${src('mite')}. ${t('Israel’s binding rule (TAMA 1/24) is in the cross-section above.', 'הכלל המחייב בישראל (תמ״א 1/24) מופיע בחתך למעלה.')}</p></section>`,
+    landUse: `<section class="ex-card"><h3>${t('Farming and power on the same land', 'חקלאות וחשמל באותה קרקע')}</h3>${landUse}</section>`,
+    module: `<section class="ex-card"><h3>${t('Inside a module', 'מבנה הפאנל')}</h3>
     <div class="ex-scene">${moduleExploded(t, rtl)}</div>
-    <p class="d-note">${t(`Generic bifacial glass–glass module of the ~${MODULE.wp} Wp class assumed in this concept, ${MODULE.long} × ${MODULE.short} m. Layers and materials vary by manufacturer; single-sided modules use a polymer backsheet instead of rear glass.`, `פאנל דו-פני כללי זכוכית–זכוכית בסדר גודל של ${MODULE.wp} וואט, כפי שהונח בקונספט, ${MODULE.long} × ${MODULE.short} מ׳. השכבות והחומרים משתנים לפי יצרן; בפאנלים חד-פניים יש יריעה אחורית פולימרית במקום זכוכית אחורית.`)}</p></section>
-
-  <section class="ex-card"><h3>${t('From panel to grid', 'מהפאנל לרשת')}</h3>
+    <p class="d-note">${t(`Generic bifacial glass–glass module of the ~${MODULE.wp} Wp class assumed in this concept, ${MODULE.long} × ${MODULE.short} m. Layers and materials vary by manufacturer; single-sided modules use a polymer backsheet instead of rear glass.`, `פאנל דו-פני כללי זכוכית–זכוכית בסדר גודל של ${MODULE.wp} וואט, כפי שהונח בקונספט, ${MODULE.long} × ${MODULE.short} מ׳. השכבות והחומרים משתנים לפי יצרן; בפאנלים חד-פניים יש יריעה אחורית פולימרית במקום זכוכית אחורית.`)}</p></section>`,
+    power: `<section class="ex-card"><h3>${t('From panel to grid', 'מהפאנל לרשת')}</h3>
     <ol class="flow">${flow}</ol>
     <div class="cols money"><section><h4>${t('Landowner or farmer', 'בעל הקרקע או החקלאי')}</h4><p>${t(`Can keep cultivating about ${num(farmed, 0)}% of the field, including under the panels, with yield there unknown. Can earn a land lease from the project, or invest and share in the electricity income.`, `יכול להמשיך לעבד כ-${num(farmed, 0)}% מהחלקה, כולל מתחת לפאנלים, כשהיבול שם אינו ידוע. יכול לקבל דמי חכירה מהפרויקט, או להשקיע ולהשתתף בהכנסות מהחשמל.`)}</p></section>
-    <section><h4>${t('Project owner', 'בעל הפרויקט')}</h4><p>${t('Sells the metered electricity to the grid. Tariffs, lease terms and connection costs are set case by case and are not estimated here.', 'מוכר לרשת את החשמל הנמדד במונה. תעריפים, תנאי חכירה ועלויות חיבור נקבעים בכל מקרה לגופו ואינם מוערכים כאן.')}</p></section></div></section>
-
-  <section class="ex-card"><h3>${t('What the panels can do for the crop', 'מה הפאנלים יכולים לתרום לגידול')}</h3>
+    <section><h4>${t('Project owner', 'בעל הפרויקט')}</h4><p>${t('Sells the metered electricity to the grid. Tariffs, lease terms and connection costs are set case by case and are not estimated here.', 'מוכר לרשת את החשמל הנמדד במונה. תעריפים, תנאי חכירה ועלויות חיבור נקבעים בכל מקרה לגופו ואינם מוערכים כאן.')}</p></section></div></section>`,
+    benefits: `<section class="ex-card"><h3>${t('What the panels can do for the crop', 'מה הפאנלים יכולים לתרום לגידול')}</h3>
     <ul class="ben-list">${ben}</ul>
-    <p class="d-note">${t('Marked for this concept. Effects depend on the crop, the climate and the layout; most evidence comes from Europe, not from Israel.', 'מסומן לקונספט זה. ההשפעות תלויות בגידול, באקלים ובפריסה; רוב הראיות מאירופה ולא מישראל.')}</p>${israel}</section>
+    <p class="d-note">${t('Marked for this concept. Effects depend on the crop, the climate and the layout; most evidence comes from Europe, not from Israel.', 'מסומן לקונספט זה. ההשפעות תלויות בגידול, באקלים ובפריסה; רוב הראיות מאירופה ולא מישראל.')}</p>${israel}</section>`,
+    wef,
+    sources: `<p class="ex-sources">${t('Sources', 'מקורות')}: ${src('ember')}; ${src('mite')}. ${t('Field figures: this page’s layout and PVGIS output. Illustrations: SPFI.', 'נתוני החלקה: הפריסה בעמוד זה ותפוקת PVGIS. איורים: SPFI.')}</p>`,
+  };
+}
 
-  ${wef}
+export function explainSection(ctx) {
+  const { t } = ctx, P = explainParts(ctx);
+  return `<section class="explain" aria-labelledby="ex-title">
+  <h2 id="ex-title">${t('How this concept works', 'איך הקונספט עובד')}</h2>
+  ${P.intro}
+  ${P.system}
 
-  <p class="ex-sources">${t('Sources', 'מקורות')}: ${src('ember')}; ${src('mite')}. ${t('Field figures: this page’s layout and PVGIS output. Illustrations: SPFI.', 'נתוני החלקה: הפריסה בעמוד זה ותפוקת PVGIS. איורים: SPFI.')}</p>
+  ${P.onField}
+
+  ${P.landUse}
+
+  ${P.module}
+
+  ${P.power}
+
+  ${P.benefits}
+
+  ${P.wef}
+
+  ${P.sources}
 </section>`;
 }

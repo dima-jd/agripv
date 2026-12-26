@@ -1,0 +1,29 @@
+/* Living Fields identity for the AgriPV map (Dima, 26 Dec 2026: "Move to Living Fields").
+   Palette from the identity sheet: Spruce #102D29, Forest #28594C, Sage #A7C4A9, Lime #D4F56D, Paper #F4F5EC.
+   Citrus, Harvest and Bloom are for editorial art only, so they are not used here.
+   Fonts stay as they are; map data colours stay as they are. spfi.co.il keeps MERIDIAN. */
+body.dash{
+  --lf-spruce:#102D29;--lf-forest:#28594C;--lf-sage:#A7C4A9;--lf-lime:#D4F56D;--lf-paper:#F4F5EC;
+  --bg:#fff;--panel:#fffffffa;--panel-2:#eef2e8;--fg:#102D29;--muted:#4b5d57;--line:#cdd8cc;--line-soft:#e3e9df;
+  --accent:#28594C;--accent-2:#28594C;--blue:#28594C;--ink:#102D29;
+  background:var(--lf-paper)
+}
+/* header: Spruce bar, light mark, Lime for the active choice */
+.dash #map-header{background:var(--lf-spruce);border-bottom:1px solid #0a1f1c;color:var(--lf-paper)}
+.dash #map-header .brand{color:var(--lf-paper)}
+.dash #map-header .brand img{width:28px;height:28px;border-radius:0}
+.dash #map-header .brand-word>span:last-child{color:var(--lf-sage)}
+.dash #map-header .brand-sub,.dash #map-header .data-pill,.dash #map-header .map-back{color:var(--lf-sage)}
+.dash #map-header .map-back:hover{color:var(--lf-lime)}
+.dash #map-header .data-pill .dot{background:var(--lf-lime);box-shadow:0 0 0 3px #d4f56d33}
+.dash #map-header .language{border-color:#3d6b5f}
+.dash #map-header .language button{color:var(--lf-sage)}
+.dash #map-header .language button.active{background:var(--lf-lime);color:var(--lf-spruce)}
+.dash #map-header .panels-toggle,.dash #map-header .map-mobile-controls button{background:transparent;border-color:#3d6b5f;color:var(--lf-paper)}
+.dash #map-header .panels-toggle:hover,.dash #map-header .panels-toggle[aria-expanded=true],.dash #map-header .map-mobile-controls button:hover,.dash #map-header .map-mobile-controls button[aria-expanded=true]{color:var(--lf-lime);border-color:var(--lf-lime)}
+.dash #map-header a:focus-visible,.dash #map-header button:focus-visible{outline-color:var(--lf-lime)}
+.dash .skip{background:var(--lf-spruce)}
+/* panels: paper bars, Forest accents */
+.dash .dock{border-color:var(--line)}
+.dash .dock-bar{background:var(--lf-paper)}
+.dash ::selection{background:var(--lf-lime);color:var(--lf-spruce)}

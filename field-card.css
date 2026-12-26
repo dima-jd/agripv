@@ -8,3 +8,11 @@ dialog#detail.fc-mode{padding:0!important;background:#F4F5EC;width:510px!importa
 
 #detail-content .field-card .title,#detail-content .field-card .tile b,#detail-content .field-card .evidence .big{font-family:'Space Grotesk','Assistant',sans-serif}
 #detail-content .field-card .topline{background:none;color:inherit;letter-spacing:normal;font-size:inherit}#detail-content .field-card .eyebrow{display:block}#detail-content .field-card .eyebrow:before{content:none}
+
+/* Phones: the card is a non-modal bottom sheet, so lift it above the header, the docks and the Leaflet controls (Dima 26 Dec: controls covered the card and its buttons). */
+dialog#detail.fc-mode:not(.side){z-index:1400}
+#detail-content .field-card a.primary{display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;color:var(--paper)}
+#detail-content .field-card a.primary:hover{background:#28594C;text-decoration:none}
+#detail-content .field-card .fc-ready{margin:0;font-size:14px}
+#detail-content .field-card .fc-unknowns{margin:0;padding-inline-start:18px}
+#detail-content .field-card .fc-unknowns li{font-size:13px;margin:3px 0;line-height:1.45}

@@ -1,0 +1,117 @@
+/* Concept workspace, Living Fields palette (Dima 26 Dec 2026): Spruce #102D29, Forest #28594C, Sage #A7C4A9, Lime #D4F56D, Paper #F4F5EC.
+   Fonts stay as they are. Water keeps its blues; Citrus, Harvest and Bloom are editorial art only and not used. */
+body{--lf-spruce:#102D29;--lf-forest:#28594C;--lf-sage:#A7C4A9;--lf-lime:#D4F56D;--lf-paper:#F4F5EC;--ink:#102D29;--blue:#28594C;--muted:#4b5d57;--line:#cdd8cc;--paper:#F4F5EC;background:var(--lf-paper);color:var(--lf-spruce)}
+:focus-visible{outline-color:var(--lf-forest)}
+/* header */
+.design-header{background:var(--lf-spruce);border-bottom:0;color:var(--lf-paper)}
+.design-header .brand{color:var(--lf-paper)}
+.design-header .brand img{width:28px;height:28px}
+.design-nav a{color:var(--lf-sage)}.design-nav a:hover{color:var(--lf-lime)}
+.design-nav button{background:transparent;border-color:#3d6b5f;color:var(--lf-paper)}
+.design-nav button:hover{border-color:var(--lf-lime);color:var(--lf-lime)}
+.design-header :focus-visible{outline-color:var(--lf-lime)}
+.concept-flag{background:#fff;border-inline-start:4px solid var(--lf-forest);border-radius:0 6px 6px 0;font-size:13.5px}
+/* top row: title and mode switch */
+.ws-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ws-top h1{margin:14px 0 2px}
+.ws-top .design-sub{margin:0 0 10px}
+.ws-mode{display:inline-flex;border:1px solid var(--line);border-radius:30px;padding:3px;background:#fff;margin-bottom:10px}
+.ws-mode button{border:0;background:none;border-radius:20px;padding:8px 14px;font:600 13px var(--font);color:var(--muted);cursor:pointer;min-height:36px}
+.ws-mode button[aria-pressed=true]{background:var(--lf-spruce);color:var(--lf-paper)}
+/* five illustrated variant selectors */
+.v-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.v-pick{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"art art" "key name" "key fit";column-gap:8px;row-gap:1px;align-items:center;text-align:start;padding:8px 10px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;color:inherit}
+.v-pick:hover{border-color:var(--lf-forest)}
+.v-pick.active{border-color:var(--lf-spruce);box-shadow:inset 0 0 0 1px var(--lf-spruce);background:#fbfdf4}
+.v-pick .v-art{grid-area:art;display:block;background:var(--lf-paper);border-radius:6px;margin-bottom:6px;padding:4px}
+.v-pick .v-art svg{display:block;width:100%;height:68px}
+.v-pick .v-key{grid-area:key;width:28px;height:28px;font-size:16px;background:var(--lf-forest)}
+.v-pick.active .v-key{background:var(--lf-spruce);color:var(--lf-lime)}
+.v-pick .v-name{grid-area:name;font-size:13.5px;line-height:1.25}
+.v-pick .v-fit{grid-area:fit;font-size:11.5px}
+.v-key{background:var(--lf-forest)}
+/* workspace: drawing with its views, parameters beside it */
+.ws{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:16px;align-items:start}
+.ws-stage{position:sticky;top:10px}
+.ws-views{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff;margin-bottom:8px}
+.ws-views button{border:0;background:none;padding:8px 14px;font:600 13px var(--font);color:var(--muted);cursor:pointer;min-height:38px;border-inline-end:1px solid var(--line)}
+.ws-views button:last-child{border-inline-end:0}
+.ws-views button.active{background:var(--lf-forest);color:#fff}
+.ws-stage .drawing{border-radius:10px}
+.ws-stage .drawing svg{max-height:62vh}
+.ws-side{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.ws-side h2{display:flex;align-items:center;gap:8px;font-size:20px;margin:0 0 4px}
+.ws-side .v-key{width:30px;height:30px;font-size:17px;color:var(--lf-lime);background:var(--lf-spruce)}
+.ws-side .settings{border:1px solid var(--line);border-radius:8px;padding:0 12px;margin:10px 0}
+.ws-side .settings summary{min-height:42px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600}
+.ws-side .ctl-grid{grid-template-columns:1fr}
+.ws-side input[type=range]{accent-color:var(--lf-forest)}
+.ws-side .glance{grid-template-columns:1fr 1fr;margin:10px 0}
+.ws-side .glance dd{font-size:17px}
+/* what kind of number: estimate, measured, unknown */
+.kind{display:inline-block;font:700 10px/1 var(--font);letter-spacing:.05em;text-transform:uppercase;padding:3px 5px;border-radius:4px;vertical-align:1px;margin-inline-start:4px}
+.kind-est{border:1px dashed var(--lf-forest);color:var(--lf-forest)}
+.kind-meas{background:var(--lf-forest);color:#fff}
+.kind-unk{background:repeating-linear-gradient(45deg,#eef0ec 0 4px,#dfe3dc 4px 8px);color:#3e4a45}
+.fact-unk dd{color:#5a6862}
+.save{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-primary{border:0;background:var(--lf-spruce);color:var(--lf-paper);border-radius:8px;padding:10px 16px;font:700 14px var(--font);cursor:pointer;min-height:44px}
+.btn-primary:hover{background:var(--lf-forest)}
+.btn-quiet{border:1px solid var(--lf-forest);background:none;color:var(--lf-spruce);border-radius:8px;padding:10px 14px;font:600 14px var(--font);cursor:pointer;min-height:44px}
+.save .d-note{flex-basis:100%;margin:2px 0 0}
+.saved-list{flex-basis:100%;margin:4px 0 0;padding-inline-start:18px;font-size:13.5px}
+.saved-list a{color:var(--lf-forest);text-decoration:underline;text-underline-offset:3px}
+/* section nav and sections */
+.ws-nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;margin:22px 0 8px;padding:8px 0;background:var(--lf-paper);border-bottom:1px solid var(--line)}
+.ws-nav a{white-space:nowrap;padding:8px 12px;border-radius:20px;font:600 14px var(--font);color:var(--lf-spruce);text-decoration:none;min-height:24px}
+.ws-nav a:hover,.ws-nav a:focus-visible{background:var(--lf-lime)}
+.ws-sec{margin:18px 0 26px;scroll-margin-top:60px}
+.ws-sec>h2{font-size:22px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--lf-spruce)}
+.ws-sec>h3{font-size:18px;margin:0 0 10px}
+.ws-sec .ex-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:0 0 12px}
+.rule-ok,.rule-no{display:inline-block;font-weight:700;font-size:13.5px;padding:2px 8px;border-radius:4px}
+.rule-ok{background:#e6f2c4;color:var(--lf-spruce)}
+.rule-no{background:#fbe3d6;color:#7a2e0b}
+/* compare mode: one chart per measure */
+.cmp-head h2{font-size:22px;margin:6px 0 2px}
+.cmp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cmp-chart{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.cmp-chart figcaption{font-weight:700;font-size:14px;margin-bottom:8px}
+.cmp-bars{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cmp-bars li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;font-size:13.5px}
+.cmp-k{font:700 13px/1 var(--font);width:22px;height:22px;display:grid;place-items:center;border-radius:5px;background:var(--lf-paper);color:var(--lf-spruce)}
+li.cur .cmp-k{background:var(--lf-spruce);color:var(--lf-lime)}
+.cmp-track{position:relative;height:12px;background:#e9eee5;border-radius:4px;overflow:hidden}
+.cmp-track i{display:block;height:100%;background:var(--lf-sage);border-radius:0 4px 4px 0}
+li.cur .cmp-track i{background:var(--lf-forest)}
+.cmp-track i.unk{width:100%;background:repeating-linear-gradient(45deg,#eef0ec 0 4px,#dfe3dc 4px 8px)}
+.cmp-range .cmp-track i{border-radius:4px}
+.cmp-track .ref{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--lf-spruce)}
+.cmp-bars b{font-variant-numeric:tabular-nums;min-width:68px;text-align:end}
+.cmp-fit,.cmp-rules{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.cmp-fit li,.cmp-rules li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px}
+.cmp-fit li.cur,.cmp-rules li.cur{border-color:var(--lf-spruce)}
+/* drawings in the palette */
+.d-field{fill:#e6efe0;stroke:var(--lf-forest)}
+.d-row{fill:var(--lf-spruce)}
+.d-row-line,.s-panel,.s-ghost{stroke:var(--lf-spruce)}
+.s-axis{stroke:var(--lf-spruce)}
+.sw.row{background:var(--lf-spruce)}
+.sw.edge{border-color:var(--lf-forest);background:#e6efe0}
+.d-dim path,.s-dim path{stroke:var(--lf-forest)}
+.il-panel,.il-m-cell,.ic-panel,.lu-pv{fill:var(--lf-spruce);stroke:var(--lf-spruce);background:var(--lf-spruce)}
+.il-cell,.ic-cellline{stroke:#7fa395}
+.il-area,.ex-key dt,.eq .eq-total b{fill:var(--lf-forest);color:var(--lf-forest)}
+.compare tr.cur,.sys.cur{background:#f3f8e4}
+.sys.cur{border-color:var(--lf-spruce);box-shadow:inset 0 0 0 1px var(--lf-spruce)}
+.sys.cur .sys-key{background:var(--lf-spruce)}
+.ex-sources a,.explain .d-note a,.ex-israel a,.ws-sec .d-note a{color:var(--lf-forest)}
+@media(max-width:860px){
+  .ws{grid-template-columns:1fr}
+  .ws-stage{position:static}
+  .ws-stage .drawing svg{max-height:none}
+  .v-picks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin-inline:-16px;padding-inline:16px}
+  .v-pick{flex:0 0 150px;scroll-snap-align:start}
+  .ws-top h1{font-size:24px}
+}
+@media print{.v-picks,.ws-mode,.ws-views,.ws-nav,.save{display:none!important}.ws{grid-template-columns:1.3fr 1fr}.ws-stage{position:static}}

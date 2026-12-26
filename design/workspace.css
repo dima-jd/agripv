@@ -115,3 +115,4 @@ li.cur .cmp-track i{background:var(--lf-forest)}
   .ws-top h1{font-size:24px}
 }
 @media print{.v-picks,.ws-mode,.ws-views,.ws-nav,.save{display:none!important}.ws{grid-template-columns:1.3fr 1fr}.ws-stage{position:static}}
+.ws-sec .ex-card h4{margin:0 0 6px;font-size:15px}

@@ -21,11 +21,11 @@ export const irrigated = waterType => Object.hasOwn(WATER, waterType || '');
 
 /** What is known about this crop on this field, in three labelled rows: measured here, measured elsewhere, modelled.
  *  Nothing has been measured on a candidate field, so the first row always says so before any figure. */
-export function evidenceLadder(p, lang) {
+export function evidenceLadder(p, lang, opts = {}) {
   const he = lang === 'he', t = (a, b) => he ? b : a, ev = cropEvidence(p?.crop);
   const rows = [
     [t('Measured on this field', 'נמדד בחלקה זו'), t('Nothing published. Yield under any of these layouts is unknown.', 'לא פורסם דבר. היבול תחת כל אחת מהפריסות אינו ידוע.')],
-    [t('Measured elsewhere in Israel', 'נמדד במקום אחר בישראל'), ev ? (ev.kind === 'net' ? t('One shade-net trial for this crop (nets, not panels); see “Israeli results for this crop” below.', 'ניסוי רשתות הצללה אחד לגידול זה (רשתות, לא פאנלים); ראו ״תוצאות מישראל לגידול זה״ למטה.') : t('One solar-panel trial for this crop; see “Israeli results for this crop” below.', 'ניסוי פאנלים סולאריים אחד לגידול זה; ראו ״תוצאות מישראל לגידול זה״ למטה.')) : t('No Israeli result for this crop on file.', 'אין בידינו תוצאה מישראל לגידול זה.')],
+    [t('Measured elsewhere in Israel', 'נמדד במקום אחר בישראל'), ev ? (ev.kind === 'net' ? t(opts.noRef ? 'One shade-net trial for this crop (nets, not panels).' : 'One shade-net trial for this crop (nets, not panels); see “Israeli results for this crop” under Farm & water.', opts.noRef ? 'ניסוי רשתות הצללה אחד לגידול זה (רשתות, לא פאנלים).' : 'ניסוי רשתות הצללה אחד לגידול זה (רשתות, לא פאנלים); ראו ״תוצאות מישראל לגידול זה״ בחלק חקלאות ומים.') : t(opts.noRef ? 'One solar-panel trial for this crop.' : 'One solar-panel trial for this crop; see “Israeli results for this crop” under Farm & water.', opts.noRef ? 'ניסוי פאנלים סולאריים אחד לגידול זה.' : 'ניסוי פאנלים סולאריים אחד לגידול זה; ראו ״תוצאות מישראל לגידול זה״ בחלק חקלאות ומים.')) : t('No Israeli result for this crop on file.', 'אין בידינו תוצאה מישראל לגידול זה.')],
     [t('Measured abroad', 'נמדד בחו״ל'), t('The crop-fit rating uses published shade studies, mostly from Europe and shade-cloth trials.', 'דירוג ההתאמה לגידול מבוסס על מחקרי צל שפורסמו, בעיקר מאירופה ומניסויי רשתות הצללה.')],
     [t('Modelled on this page', 'מחושב בעמוד זה'), t('Layout, panel cover and electricity output. Crop yield is not modelled.', 'פריסה, כיסוי פאנלים ותפוקת חשמל. יבול הגידול אינו מחושב.')],
   ];
@@ -165,7 +165,7 @@ export function explainParts(ctx) {
       <div><dt>A<sub>i</sub></dt><dd><b>${dun(A.ai)}</b> ${t('not cultivated', 'לא מעובד')} (${num(A.ai / F.fieldArea * 100, 0)}%) · ${e(aiText)}</dd></div>
       <div><dt>h</dt><dd>${e(heightLine)}</dd></div>
     </dl>
-    <p class="d-note">${t('2.1 m is the reference height for crop machinery under the modules in', '2.1 מ׳ הוא גובה הייחוס למיכון חקלאי מתחת לפאנלים לפי')} ${src('mite')}. ${t('Israel’s binding rule (TAMA 1/24) is in the cross-section above.', 'הכלל המחייב בישראל (תמ״א 1/24) מופיע בחתך למעלה.')}</p></section>`,
+    <p class="d-note">${t('2.1 m is the reference height for crop machinery under the modules in', '2.1 מ׳ הוא גובה הייחוס למיכון חקלאי מתחת לפאנלים לפי')} ${src('mite')}. ${t('Israel’s binding rule (TAMA 1/24) is under Rules & evidence.', 'הכלל המחייב בישראל (תמ״א 1/24) מופיע בחלק כללים וראיות.')}</p></section>`,
     landUse: `<section class="ex-card"><h3>${t('Farming and power on the same land', 'חקלאות וחשמל באותה קרקע')}</h3>${landUse}</section>`,
     module: `<section class="ex-card"><h3>${t('Inside a module', 'מבנה הפאנל')}</h3>
     <div class="ex-scene">${moduleExploded(t, rtl)}</div>

@@ -16,3 +16,5 @@ dialog#detail.fc-mode:not(.side){z-index:1400}
 #detail-content .field-card .fc-ready{margin:0;font-size:14px}
 #detail-content .field-card .fc-unknowns{margin:0;padding-inline-start:18px}
 #detail-content .field-card .fc-unknowns li{font-size:13px;margin:3px 0;line-height:1.45}
+/* the site's generic .close is absolute; inside the card it sits beside the expand button (Dima 26 Dec: they overlapped on phones) */
+#detail-content .field-card .close{position:static;inset:auto}

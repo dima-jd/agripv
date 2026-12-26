@@ -29,7 +29,7 @@ const PALETTE = {
     threshold: ['#a5f3fc', 'Threshold check', 'עמידה בתנאי סף'],
   },
   candidates: {
-    high: ['#1a7f45', 'High screening priority', 'עדיפות סינון גבוהה'],
+    high: ['#1a7f45', 'Shortlisted for research', 'ברשימה המקוצרת למחקר'],
     medium: ['#5fb36f', 'Medium', 'בינונית'],
     early: ['#a9d18e', 'Early', 'ראשונית'],
   },
@@ -56,7 +56,7 @@ export function colorFor(r, cwOf) {
 export function legendHTML(layer, lang) {
   const items = Object.values(PALETTE[layer] || {});
   if (!items.length) return '';
-  const title = { projects: ['Colour = reported stage', 'צבע = השלב המדווח'], plans: ['Colour = construction watch (SPFI analysis)', 'צבע = מעקב הקמה (ניתוח של SPFI)'], candidates: ['Colour = screening priority', 'צבע = עדיפות סינון'], pvplans: ['Colour = official planning status', 'צבע = סטטוס תכנוני רשמי'], storage: ['Colour = official planning status', 'צבע = סטטוס תכנוני רשמי'] }[layer];
+  const title = { projects: ['Colour = reported stage', 'צבע = השלב המדווח'], plans: ['Colour = construction watch (SPFI analysis)', 'צבע = מעקב הקמה (ניתוח של SPFI)'], candidates: ['Colour = shortlisted candidate field', 'צבע = חלקה מועמדת ברשימה המקוצרת'], pvplans: ['Colour = official planning status', 'צבע = סטטוס תכנוני רשמי'], storage: ['Colour = official planning status', 'צבע = סטטוס תכנוני רשמי'] }[layer];
   const i = lang === 'he' ? 1 : 0;
   return `${title ? `<p class="legend-title">${title[i]}</p>` : ''}<ul>${items.map(([c, en, he]) => `<li><span class="swatch" style="background:${c}" aria-hidden="true"></span>${i ? he : en}</li>`).join('')}</ul>`;
 }

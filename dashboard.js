@@ -33,7 +33,7 @@ const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; }
 const write = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 const dirKey = () => (document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr');
 
-let state = read(), stage, liveEl, top = 10, docClose = null, docBound = false;
+let state = read(), stage, liveEl, top = 10, docClose = null, docBound = false, retired = false;
 
 function docks() { return [...document.querySelectorAll('.dock')]; }
 
@@ -76,9 +76,10 @@ function setHidden(id, hidden, persist = true) {
   if (persist) { state.hidden = { ...(state.hidden || {}), [id]: hidden }; write(state); }
 }
 
-function front(dock) { dock.style.zIndex = String(++top + 500); }
+function front(dock) { if (retired) return; dock.style.zIndex = String(++top + 500); }
 
 function applySaved() {
+  if (retired) return clearDocks();
   const saved = state[dirKey()] || {};
   for (const dock of docks()) {
     dock.removeAttribute('style'); delete dock.dataset.moved;
@@ -102,7 +103,7 @@ function bindDrag(dock) {
   const bar = dock.querySelector('.dock-bar'), grip = dock.querySelector('.dock-grip');
   dock.addEventListener('pointerdown', () => front(dock));
   bar.addEventListener('pointerdown', ev => {
-    if (narrow() || ev.button !== 0 || ev.target.closest('button:not(.dock-grip),a,input,select')) return;
+    if (retired || narrow() || ev.button !== 0 || ev.target.closest('button:not(.dock-grip),a,input,select')) return;
     ev.preventDefault();
     const s = stage.getBoundingClientRect(), r = dock.getBoundingClientRect();
     const dx = ev.clientX - r.left, dy = ev.clientY - r.top;
@@ -122,7 +123,7 @@ function bindDrag(dock) {
   });
   grip.addEventListener('keydown', ev => {
     const step = ev.shiftKey ? 64 : 16, k = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[ev.key];
-    if (!k || narrow()) return;
+    if (!k || retired || narrow()) return;
     ev.preventDefault();
     const s = stage.getBoundingClientRect(), r = dock.getBoundingClientRect();
     place(dock, r.left - s.left + k[0], r.top - s.top + k[1]);
@@ -196,6 +197,20 @@ function coords(map) {
   map.on('moveend zoomend mouseout', () => draw(map.getCenter()));
 }
 
+/** The round-button controls (map-chrome.js) own the layout now: drop saved positions, folds and
+ *  hidden flags from the old floating docks and stop dragging them, so a returning reader's old
+ *  layout can't leave the results list folded, hidden or stacked under other controls. */
+function clearDocks() {
+  for (const dock of docks()) {
+    dock.removeAttribute('style'); delete dock.dataset.moved;
+    dock.classList.remove('is-folded', 'is-dragging');
+    dock.hidden = false;
+    const b = dock.querySelector('.dock-fold');
+    if (b) { b.setAttribute('aria-expanded', 'true'); b.textContent = '–'; }
+  }
+}
+export function retireDocks() { retired = true; clearDocks(); }
+
 /** Called once from map.js after the map is (or is not) created. */
 export function initDashboard(map, nextLang) {
   lang = nextLang;
@@ -212,7 +227,7 @@ export function initDashboard(map, nextLang) {
   addEventListener('resize', () => {
     const now = narrow();
     if (now !== wasNarrow) { wasNarrow = now; applySaved(); return; }
-    if (!now) for (const dock of docks()) if (dock.dataset.moved) place(dock, parseInt(dock.style.left, 10), parseInt(dock.style.top, 10));
+    if (!now && !retired) for (const dock of docks()) if (dock.dataset.moved) place(dock, parseInt(dock.style.left, 10), parseInt(dock.style.top, 10));
   });
   // A direction change mirrors the default layout, so reload the saved one for it.
   new MutationObserver(() => { applySaved(); zoomSide(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['dir'] });

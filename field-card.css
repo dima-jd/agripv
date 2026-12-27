@@ -18,3 +18,6 @@ dialog#detail.fc-mode:not(.side){z-index:1400}
 #detail-content .field-card .fc-unknowns li{font-size:13px;margin:3px 0;line-height:1.45}
 /* the site's generic .close is absolute; inside the card it sits beside the expand button (Dima 26 Dec: they overlapped on phones) */
 #detail-content .field-card .close{position:static;inset:auto}
+
+/* A closed record card is gone: nothing of it shows or takes clicks (QA 2, item 05). */
+dialog#detail:not([open]){display:none!important}

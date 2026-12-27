@@ -58,3 +58,10 @@ test('QA 2 launch fixes: closed card, map notice, failed overlay, kept coordinat
   // The phone tabs fade only where more tabs are.
   assert.doesNotMatch(css, /\.mc-data\.is-open \.mc-tabs\{[^}]*mask-image/);
 });
+
+test('QA 3: list view and no-map fallback fit the screen and keep the tools above the results', () => {
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dash\.mc-on \.map-layout\.list-view \.mc,\.dash\.mc-on \.map-layout\.map-failed \.mc\{position:relative;z-index:1160;min-width:0;max-width:100%\}/);
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  assert.match(mapjs, /if\(!map\)\{const i=box\.querySelector\('input\[type=checkbox\]'\);if\(i\)\{i\.disabled=true;/);
+});

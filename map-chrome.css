@@ -219,6 +219,11 @@
   .dash.mc-on .map-layout.list-view,.dash.mc-on .map-layout.map-failed{height:auto;overflow:visible;display:flex}
   .dash.mc-on .map-layout.list-view .dock-results,.dash.mc-on .map-layout.map-failed .dock-results{height:auto!important;border-radius:8px}
 }
+/* List view and no-map fallback: the controls fit the screen and sit above the results, so
+   Show map, Filters, Downloads and About stay on screen and clickable (QA 3, new A and B; Sam's tested rules). */
+.dash.mc-on .map-layout.list-view .mc,.dash.mc-on .map-layout.map-failed .mc{position:relative;z-index:1160;min-width:0;max-width:100%}
+.dash.mc-on .map-layout.list-view .dock-results,.dash.mc-on .map-layout.map-failed .dock-results{min-width:0;max-width:100%}
+.dash.mc-on .map-layout.list-view .mc-top,.dash.mc-on .map-layout.map-failed .mc-top,.dash.mc-on .map-layout.list-view .mc-find,.dash.mc-on .map-layout.map-failed .mc-find{min-width:0;max-width:100%}
 /* On the narrowest phones the open tools grid needs the bottom row, so Results waits until it closes. */
 @media (max-width:360px){.mc:has(.mc-tools.is-open) .mc-results-btn{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.mc *{transition:none!important;animation:none!important}}

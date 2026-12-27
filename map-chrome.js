@@ -40,8 +40,16 @@ const COPY = {
   hintRead: ['How to read this map', 'איך לקרוא את המפה'],
   hintClose: ['Close tip', 'סגירת הטיפ'],
   close: ['Close', 'סגירה'],
+  back: ['Back to results', 'חזרה לתוצאות'],
+  backShort: ['Back to results', 'לתוצאות'],
+  noMatch: ['Record no longer matches the filters.', 'הרשומה כבר אינה תואמת את המסננים.'],
+  dateLoading: ['Date loading…', 'טוען תאריך…'],
+  dateError: ['Date unavailable', 'התאריך אינו זמין'],
+  dateMissing: ['Date not reported', 'תאריך לא פורסם'],
+  olderChecks: ['Older checks', 'בדיקות ישנות'],
+  dateHelp: ['How these dates work', 'איך התאריכים עובדים'],
 };
-let overlaysShown = 0, overlaysFailed = 0;
+let overlaysShown = 0, overlaysFailed = 0, fresh = null, card = {back: false, closeAll: false, deep: false};
 let lang = 'en', mapRef = null, built = false, userMoved = false, count = null, total = null, wasList = false, lastLayer = '', layerName = '', lastUser = 0, saved = null, overlayFocus = '';
 const open = {data: false, tools: false, pop: '', results: null};
 const t = (k, v = {}) => COPY[k][lang === 'he' ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -67,9 +75,10 @@ function skeleton() {
   <div class="mc-data" id="mc-data">
     <button type="button" class="mc-round mc-data-btn" id="mc-data-btn" aria-expanded="false" aria-controls="mc-data-panel">${ICON.layers}</button>
     <button type="button" class="mc-active" id="mc-active" aria-expanded="false" aria-controls="mc-data-panel"><span class="mc-active-name" id="mc-active-name"></span><span id="mc-active-bars"></span>${ICON.chevron}</button>
+    <p class="mc-date" id="mc-date" hidden></p>
     <div class="mc-data-panel" id="mc-data-panel" hidden>
       <div class="mc-tabs" id="mc-tabs" role="group"></div>
-      <div class="mc-legend" id="mc-legend"></div>
+      <div class="mc-legend" id="mc-legend"><p class="mc-date mc-date-legend" id="mc-date-legend" hidden></p></div>
     </div>
   </div>
   <div class="mc-find" id="mc-find">
@@ -117,6 +126,7 @@ function apply() {
   }
   const res = resultsOpen();
   layout.classList.toggle('mc-results-open', res);
+  layout.classList.toggle('mc-card-open', !!$('detail')?.open && card.back);
   if (narrow()) document.querySelector('.dock-results')?.toggleAttribute('inert', (!res && !wasList) || !!$('detail')?.open);
   else document.querySelector('.dock-results')?.removeAttribute('inert');
   $('mc-results-btn').setAttribute('aria-expanded', String(res));
@@ -237,6 +247,10 @@ export function initChrome(map, nextLang) {
   $('mc-hint-close').onclick = dismiss;
   $('mc-hint-read').onclick = () => { dismiss(); $('method')?.click(); };
   box.addEventListener('click', ev => { if (!$('mc-hint').hidden && !ev.target.closest('#mc-hint') && ev.target.closest('button,summary,input')) dismiss(); });
+  initCardNav();
+  // Switching dataset closes an open record, so no card from another dataset stays on screen (round 166).
+  $('mc-tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-layer]'); if (b && b.getAttribute('aria-pressed') !== 'true' && $('detail')?.open) $('detail').close(); }, true);
+  box.addEventListener('click', ev => { if (ev.target.closest('[data-mc-date-help]')) $('method')?.click(); });
   new MutationObserver(liftLegends).observe($('mc-pop-body-overlays'), {childList: true, subtree: true});
   $('mc-pop-body-overlays').addEventListener('change', ev => { overlayFocus = ev.target.id || ''; setTimeout(liftLegends); });
   // Tabs: the fade shows only where there are more tabs to scroll to.
@@ -430,6 +444,8 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   $('mc-hint-text').textContent = t('hint');
   $('mc-hint-read').textContent = t('hintRead');
   $('mc-hint-close').setAttribute('aria-label', t('hintClose'));
+  renderDate();
+  labelBack();
   apply();
   $('mc-tabs').scrollLeft = saved?.tabsX || 0;
   fadeTabs();
@@ -459,10 +475,21 @@ function placeStatus() {
   else if (st.parentElement !== area) area.append(st);
 }
 
+// The dataset's own date, from the same freshness data as the desktop header (round 166),
+// under the dataset name on phones, and as one line at the top of the open legend.
+function renderDate() {
+  const html = !fresh || fresh === 'loading' ? e(t('dateLoading')) : fresh === 'error' ? e(t('dateError')) : fresh === 'missing' ? e(t('dateMissing'))
+    : `${e(cap(fresh.kind))} <time datetime="${e(fresh.iso)}"><bdi>${e(fresh.date)}</bdi></time>${fresh.stale ? ` · <span class="mc-date-stale">${e(t('olderChecks'))}</span>` : ''}`;
+  const help = fresh && typeof fresh === 'object' ? ` <button type="button" class="mc-date-help" data-mc-date-help aria-label="${e(t('dateHelp'))}${fresh.title ? ': ' + e(fresh.title) : ''}">${ICON.info}</button>` : '';
+  for (const id of ['mc-date', 'mc-date-legend']) { const el = $(id); if (el) { el.innerHTML = html + help; el.hidden = false; el.classList.toggle('is-stale', !!fresh?.stale); } }
+}
+const cap = s => lang === 'he' ? String(s || '') : String(s || '').replace(/^./, c => c.toUpperCase());
+
 /** Called at the end of renderOverview(): the count on the Results button and in the downloads note. */
-export function syncChrome(n, of = null) {
+export function syncChrome(n, of = null, f) {
   if (!built) return;
   count = n; total = of;
+  if (f !== undefined) { fresh = f; renderDate(); }
   // "14 of 19" whenever a search, filter or area narrows the layer.
   const c = $('mc-count');
   if (c) c.textContent = n == null ? '…' : of ? t('ofTotal', {n, t: of}) : n;
@@ -479,3 +506,58 @@ export function syncChrome(n, of = null) {
 
 /** List view shows the results list in full; opening it from the map keeps the panel open. */
 export function showResults() { if (!built) return; open.results = true; apply(); }
+
+// One panel: a record opened while the results are showing takes the results' place, with
+// Back to results at its top (round 166). Back closes the card and shows the same list again,
+// at the same scroll, with focus on the same row. The card's own close button closes both.
+function initCardNav() {
+  const d = $('detail');
+  if (!d) return;
+  card.deep = new URLSearchParams(location.search).has('record');
+  const nav = document.createElement('div');
+  nav.className = 'mc-card-nav'; nav.id = 'mc-card-nav'; nav.hidden = true;
+  nav.innerHTML = `<button type="button" class="mc-back" id="mc-back">${ICON.chevron}<span class="mc-back-long"></span><span class="mc-back-short" aria-hidden="true"></span></button>`;
+  d.prepend(nav);
+  labelBack();
+  $('mc-back').onclick = () => backToResults();
+  // The card's own close (×) closes the whole panel; Escape and Back only close the card.
+  d.addEventListener('click', ev => { if (ev.target.closest('[data-fc-close],#close-detail')) card.closeAll = true; }, true);
+  new MutationObserver(() => {
+    if (d.open) {
+      if (!d.dataset.mcSeen) { d.dataset.mcSeen = '1'; card.back = resultsOpen() || wasList || card.deep; card.closeAll = false; card.deep = false; }
+      nav.hidden = !card.back;
+    } else { delete d.dataset.mcSeen; nav.hidden = true; }
+    apply();
+  }).observe(d, {attributes: true, attributeFilter: ['open']});
+  // Runs after map.js's own close handler has put focus back, so × can move it to Results.
+  d.addEventListener('close', () => {
+    const all = card.closeAll && card.back && !wasList;
+    card.back = false; card.closeAll = false;
+    if (all) { open.results = false; apply(); $('mc-results-btn')?.focus(); } else apply();
+  });
+}
+
+function labelBack() {
+  const b = $('mc-back');
+  if (!b) return;
+  b.querySelector('.mc-back-long').textContent = t('back');
+  b.querySelector('.mc-back-short').textContent = t('backShort');
+  b.setAttribute('aria-label', t('back'));
+}
+
+function backToResults() {
+  const d = $('detail'), id = new URLSearchParams(location.search).get('record') || '';
+  d?.close();
+  open.results = true; apply();
+  // map.js puts focus back on the row the card was opened from; if that row was redrawn or
+  // filtered out, find it again by its record id, or say why it is gone.
+  requestAnimationFrame(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && $('dock-results-body')?.contains(a)) return;
+    const row = id && [...document.querySelectorAll('#list .result[data-id]')].find(r => r.dataset.id === id);
+    if (row) { row.focus(); return; }
+    const h = $('results-heading');
+    if (h) { h.tabIndex = -1; h.focus(); }
+    if (id) { const live = $('result-live'); if (live) live.textContent = t('noMatch'); }
+  });
+}

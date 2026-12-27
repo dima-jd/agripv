@@ -70,3 +70,15 @@ test('QA 4: desktop list and no-map popups open downwards, so About stays on scr
   const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
   assert.match(css, /@media \(min-width:900px\)\{\.dash\.mc-on \.list-view \.mc-pop,\.dash\.mc-on \.map-failed \.mc-pop\{top:0;bottom:auto;/);
 });
+
+test('Round 166: one results/record panel with Back, and the dataset date on phones', () => {
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  assert.match(chrome, /function backToResults\(\)/);
+  assert.match(chrome, /back: \['Back to results', 'חזרה לתוצאות'\]/);
+  assert.match(css, /\.dash\.mc-on \.mc-card-open \.dock-results\{visibility:hidden\}/);
+  // The phone date comes from the same freshness data as the desktop header, never from today.
+  assert.match(mapjs, /syncChrome\(num\(rows\.length\),total!==rows\.length\?num\(total\):null,freshFor\(layer\)/);
+  assert.match(chrome, /<time datetime="\$\{e\(fresh\.iso\)\}">/);
+  assert.doesNotMatch(chrome, /new Date\(\)/);
+});

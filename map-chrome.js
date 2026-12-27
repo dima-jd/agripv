@@ -8,6 +8,7 @@
 // The old Layers/search and Overview docks and the header Panels menu are hidden.
 
 import {layerColors} from './map-render.js';
+import {retireDocks} from './dashboard.js';
 
 const HINT_KEY = 'agripv.hint.v1';
 const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -24,15 +25,20 @@ const COPY = {
   downloads: ['Downloads', 'הורדות'],
   about: ['About', 'אודות'],
   filters: ['Filters', 'מסננים'],
+  filtersN: ['Filters, {n} on', 'מסננים, {n} פעילים'],
+  closeFilters: ['Close filters', 'סגירת המסננים'],
+  ofTotal: ['{n} of {t}', '{n} מתוך {t}'],
+  toolsN: ['Map tools, {n} overlays on', 'כלי מפה, {n} שכבות רקע פעילות'],
+  dataNamed: ['Choose a dataset. Showing: {name}', 'בחירת מערך נתונים. מוצג: {name}'],
   overlaysOn: ['{n} overlay on', '{n} שכבות רקע פעילות'],
   overlaysOnN: ['{n} overlays on', '{n} שכבות רקע פעילות'],
-  downloadNote: ['Downloads the {n} records shown, with their sources and dates. Clear filters to download the whole layer.', 'מוריד את {n} הרשומות המוצגות, עם המקורות והתאריכים. נקו מסננים כדי להוריד את כל השכבה.'],
+  downloadNote: ['Downloads the {n} {layer} records that match your current filters, with their sources and dates, including records without a usable map shape. Clear filters to download the whole layer.', 'מוריד את {n} הרשומות של {layer} שתואמות את המסננים הנוכחיים, עם המקורות והתאריכים, כולל רשומות ללא צורה שמישה במפה. נקו מסננים כדי להוריד את כל השכבה.'],
   hint: ['Choose a dataset, search a place or tap a project.', 'בחרו מערך נתונים, חפשו מקום או הקישו על פרויקט.'],
   hintRead: ['How to read this map', 'איך לקרוא את המפה'],
   hintClose: ['Close tip', 'סגירת הטיפ'],
   close: ['Close', 'סגירה'],
 };
-let lang = 'en', mapRef = null, built = false, userMoved = false, count = null, wasList = false;
+let lang = 'en', mapRef = null, built = false, userMoved = false, count = null, total = null, wasList = false, lastLayer = '', layerName = '', lastUser = 0, saved = null, overlayFocus = '';
 const open = {data: false, tools: false, pop: '', results: null};
 const t = (k, v = {}) => COPY[k][lang === 'he' ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
 const $ = id => document.getElementById(id);
@@ -93,6 +99,9 @@ function apply() {
   setOpen([$('mc-data-btn'), $('mc-active')], $('mc-data-panel'), open.data);
   $('mc-data').classList.toggle('is-open', open.data);
   $('mc-data-btn').setAttribute('aria-label', open.data ? t('dataClose') : t('data'));
+  // Closed, the named pill is the one tab stop; open, the round button closes the tabs.
+  $('mc-data-btn').tabIndex = open.data ? 0 : -1;
+  $('mc-active').setAttribute('aria-label', t('dataNamed', {name: layerName}));
   setOpen([$('mc-tools-btn')], $('mc-tools-menu'), open.tools);
   $('mc-tools').classList.toggle('is-open', open.tools);
   $('mc-tools-btn').setAttribute('aria-label', open.tools ? t('toolsClose') : t('tools'));
@@ -103,6 +112,8 @@ function apply() {
   }
   const res = resultsOpen();
   layout.classList.toggle('mc-results-open', res);
+  if (narrow()) document.querySelector('.dock-results')?.toggleAttribute('inert', !res && !wasList);
+  else document.querySelector('.dock-results')?.removeAttribute('inert');
   $('mc-results-btn').setAttribute('aria-expanded', String(res));
 }
 
@@ -111,6 +122,7 @@ const resultsOpen = () => !!open.results;
 function closeAll(except) {
   if (except !== 'data') open.data = false;
   if (except !== 'tools') { open.tools = false; open.pop = ''; }
+  if (except !== 'filters') { const f = document.querySelector('#mc-filters details[open]'); if (f) f.open = false; }
 }
 
 function move(node, slot) { if (node && slot && node.parentElement !== slot) slot.append(node); }
@@ -118,6 +130,7 @@ function move(node, slot) { if (node && slot && node.parentElement !== slot) slo
 function filterCount() {
   let n = 0;
   for (const id of ['district', 'stage', 'category']) if ($(id)?.value) n++;
+  if ($('clear-area')) n++;
   return n;
 }
 
@@ -128,6 +141,7 @@ export function initChrome(map, nextLang) {
   if (!layout || built) return;
   built = true;
   document.body.classList.add('mc-on');
+  retireDocks();
   const box = document.createElement('div');
   box.className = 'mc'; box.id = 'mc';
   box.innerHTML = skeleton();
@@ -142,8 +156,32 @@ export function initChrome(map, nextLang) {
     bar.append(x);
     x.onclick = () => { open.results = false; apply(); $('mc-results-btn').focus(); };
   }
-  const toggleData = () => { open.data = !open.data; if (open.data) closeAll('data'); apply(); if (open.data) document.querySelector('#mc-tabs [aria-pressed="true"]')?.focus(); };
+  const toggleData = () => {
+    open.data = !open.data; if (open.data) closeAll('data'); apply();
+    if (open.data) { const a = document.querySelector('#mc-tabs [aria-pressed="true"]'); a?.scrollIntoView?.({block: 'nearest', inline: 'nearest'}); a?.focus(); fadeTabs(); }
+    else $('mc-active').focus();
+  };
   $('mc-data-btn').onclick = toggleData;
+  // Skip to results opens the list first, then moves focus there.
+  document.querySelector('a.skip')?.addEventListener('click', ev => {
+    ev.preventDefault();
+    open.results = true; if (narrow()) closeAll(); apply();
+    const h = $('results-heading');
+    if (h) { h.tabIndex = -1; h.focus(); } else $('list')?.querySelector('button')?.focus();
+  });
+  // Opening Filters closes the other menus (and, on phones, the results sheet).
+  $('mc-filters').addEventListener('toggle', ev => {
+    if (!ev.target.open) return;
+    closeAll('filters'); if (narrow()) open.results = false; apply();
+  }, true);
+  $('mc-filters').addEventListener('click', ev => {
+    const x = ev.target.closest('.mc-filter-close');
+    if (!x) return;
+    const d = x.closest('details'); d.open = false; d.querySelector('summary')?.focus();
+  });
+  // A record opened from the list sits over the sheet on phones; the sheet waits behind it.
+  const detail = $('detail');
+  if (detail) new MutationObserver(() => { const on = detail.open && narrow(); document.querySelector('.dock-results')?.toggleAttribute('inert', on || (!resultsOpen() && narrow() && !wasList)); }).observe(detail, {attributes: true, attributeFilter: ['open']});
   $('mc-active').onclick = toggleData;
   $('mc-tools-btn').onclick = () => { open.tools = !open.tools; if (!open.tools) open.pop = ''; else closeAll('tools'); apply(); };
   box.querySelectorAll('[data-mc-pop]').forEach(b => b.onclick = () => { open.pop = open.pop === b.dataset.mcPop ? '' : b.dataset.mcPop; apply(); if (open.pop) $('mc-pop-' + open.pop).querySelector('input,button:not(.mc-x),a,summary')?.focus(); });
@@ -162,33 +200,40 @@ export function initChrome(map, nextLang) {
   });
   // Escape closes the innermost open part and puts focus back on its button.
   document.addEventListener('keydown', ev => {
-    if (ev.key !== 'Escape' || $('detail')?.open) return;
+    // One Escape closes one thing: a record card handles its own Escape first.
+    if (ev.key !== 'Escape' || ev.defaultPrevented || $('detail')?.open) return;
     if (open.pop) { const k = open.pop; open.pop = ''; apply(); $('mc-btn-' + k).focus(); return; }
     if (open.tools) { open.tools = false; apply(); $('mc-tools-btn').focus(); return; }
     if (open.data) { open.data = false; apply(); $('mc-data-btn').focus(); return; }
     const f = document.querySelector('#mc-filters details[open]');
     if (f) { f.open = false; f.querySelector('summary')?.focus(); return; }
-    if (resultsOpen() && narrow()) { open.results = false; apply(); $('mc-results-btn').focus(); }
+    if (resultsOpen() && !wasList) { open.results = false; apply(); $('mc-results-btn').focus(); return; }
+    if (!$('mc-hint').hidden) dismiss();
   });
   // A click on the map closes open menus, not the results list.
   map?.on('click', () => { if (open.data || open.tools) { closeAll(); apply(); } });
   // "Search this area" shows only after the reader moves the map themselves.
+  // A move counts when it follows the reader's own pointer, wheel, touch or key on the map
+  // (zoom buttons included), so the map fitting itself to results doesn't show it.
   const mark = () => { if (!userMoved) { userMoved = true; syncArea(); } };
+  const touch = () => { lastUser = Date.now(); };
+  const el = map?.getContainer?.();
+  for (const k of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el?.addEventListener(k, touch, {passive: true, capture: true});
   map?.on('dragend', mark);
-  map?.getContainer?.().addEventListener('wheel', mark, {passive: true});
-  map?.getContainer?.().addEventListener('dblclick', mark);
-  document.querySelectorAll('.leaflet-control-zoom a').forEach(a => a.addEventListener('click', mark));
+  map?.on('moveend', () => { if (Date.now() - lastUser < 1500) mark(); });
+  document.addEventListener('click', ev => { if (ev.target.closest?.('#search-area,#clear-area')) { userMoved = false; } }, true);
   matchMedia('(max-width: 899px)').addEventListener?.('change', apply);
   // First visit: one tip, closed for good with ×.
   let seen = false;
   try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch {}
   if (!seen) $('mc-hint').hidden = false;
-  const dismiss = () => { $('mc-hint').hidden = true; try { localStorage.setItem(HINT_KEY, '1'); } catch {} };
   $('mc-hint-close').onclick = dismiss;
   $('mc-hint-read').onclick = () => { dismiss(); $('method')?.click(); };
   box.addEventListener('click', ev => { if (!$('mc-hint').hidden && !ev.target.closest('#mc-hint') && ev.target.closest('button,summary,input')) dismiss(); });
   new MutationObserver(liftLegends).observe($('mc-pop-body-overlays'), {childList: true, subtree: true});
-  $('mc-pop-body-overlays').addEventListener('change', () => setTimeout(liftLegends));
+  $('mc-pop-body-overlays').addEventListener('change', ev => { overlayFocus = ev.target.id || ''; setTimeout(liftLegends); });
+  // Tabs: the fade shows only where there are more tabs to scroll to.
+  $('mc-tabs').addEventListener('scroll', fadeTabs, {passive: true});
   apply();
 }
 
@@ -199,9 +244,9 @@ function liftLegends() {
   if (!ob || !legend) return;
   ob.querySelectorAll('.constraint-toggle').forEach(tg => {
     const kind = tg.classList.contains('env-toggle') ? 'env' : 'constraints';
-    const box = tg.querySelector('input[type=checkbox]'), lg = tg.querySelector('.constraint-legend');
+    const box = tg.querySelector('input[type=checkbox]'), lg = tg.querySelector(':scope > .constraint-legend');
     const old = legend.querySelector(`[data-kind="${kind}"]`);
-    if (!box?.checked) { old?.remove(); return; }
+    if (!box?.checked) { old?.remove(); tg.querySelector('.mc-legend-inpop')?.remove(); return; }
     if (!lg) return;
     const card = document.createElement('div');
     card.className = 'mc-legend-card'; card.dataset.kind = kind;
@@ -209,13 +254,30 @@ function liftLegends() {
     card.innerHTML = `<p class="micro">${e(label)}</p>`;
     card.append(lg);
     if (old) old.replaceWith(card); else legend.append(card);
+    // On phones the Overlays box covers the map, so the same key also shows inside it.
+    tg.querySelector('.mc-legend-inpop')?.remove();
+    const copy = card.cloneNode(true);
+    copy.className = 'mc-legend-inpop'; copy.removeAttribute('data-kind'); copy.querySelector('p')?.remove();
+    tg.querySelector('label')?.after(copy);
   });
+  if (overlayFocus && (document.activeElement === document.body || !document.activeElement)) $(overlayFocus)?.focus();
   legend.hidden = !legend.children.length;
   const on = ob.querySelectorAll('input[type=checkbox]:checked').length;
   const badge = $('mc-badge');
   if (badge) { badge.hidden = !on; badge.textContent = on ? String(on) : ''; }
   $('mc-tools-btn').title = on ? t(on === 1 ? 'overlaysOn' : 'overlaysOnN', {n: on}) : t('tools');
+  if (!open.tools) $('mc-tools-btn').setAttribute('aria-label', on ? t('toolsN', {n: on}) : t('tools'));
 }
+
+function fadeTabs() {
+  const el = $('mc-tabs');
+  if (!el) return;
+  const max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
+  el.classList.toggle('more-end', max > 2 && x < max - 2);
+  el.classList.toggle('more-start', max > 2 && x > 2);
+}
+
+function dismiss() { const h = $('mc-hint'); if (!h || h.hidden) return; h.hidden = true; try { localStorage.setItem(HINT_KEY, '1'); } catch {} }
 
 function syncArea() {
   const area = $('mc-area');
@@ -229,6 +291,16 @@ function syncArea() {
  *  map.js's getElementById finds the fresh ones it is about to bind. */
 export function clearChrome() {
   if (!built) return;
+  // Keep what the reader had going: focus, an open Filters box, coordinates typed so far.
+  const a = document.activeElement, mc = $('mc');
+  saved = {
+    focus: a && a !== document.body && (mc?.contains(a) || document.querySelector('.dock-results')?.contains(a)) ? (a.dataset?.layer ? `[data-layer="${a.dataset.layer}"]` : a.id ? '#' + a.id : '') : '',
+    filters: !!document.querySelector('#mc-filters details[open]'),
+    coords: !!document.querySelector('#mc-filters details.coordinate-search[open]'),
+    lat: $('latitude')?.value || '', lng: $('longitude')?.value || '',
+    tabsX: $('mc-tabs')?.scrollLeft || 0,
+  };
+  $('mc')?.querySelector('h1')?.remove();
   for (const id of ['mc-tabs', 'mc-filters', 'mc-area', 'mc-status', 'mc-pop-body-overlays', 'mc-pop-body-downloads', 'mc-pop-body-about']) $(id)?.replaceChildren();
   $('mc-search')?.querySelector('input')?.remove();
   document.querySelector('.dock-results .dock-bar #view-toggle')?.remove();
@@ -242,7 +314,12 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   if (list) open.results = true;
   else if (wasList) open.results = false;
   wasList = !!list;
+  if (layer !== lastLayer) { if (lastLayer) userMoved = false; lastLayer = layer; }
+  layerName = labels?.[layer]?.[lang === 'he' ? 1 : 0] || layer || '';
   const controls = $('controls');
+  // The page heading stays readable: the old dock that held it is hidden.
+  const h1 = controls.querySelector('h1');
+  if (h1) $('mc').prepend(h1);
   // Dataset tabs: the same buttons map.js bound, with each layer's colours under its name.
   const tabs = $('mc-tabs');
   tabs.replaceChildren();
@@ -259,19 +336,21 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   search.querySelector('input')?.remove();
   move($('map-query'), search);
   const filters = $('mc-filters');
-  const wasOpen = !!filters.querySelector('details')?.open;
+  const wasOpen = !!saved?.filters;
   filters.replaceChildren();
   const fp = controls.querySelector('details.filters-panel');
   if (fp) {
     fp.classList.add('mc-filter-box');
     const sum = fp.querySelector('summary');
     const n = filterCount();
-    sum.innerHTML = `${ICON.filter}<span>${e(t('filters'))}</span>${n ? `<b class="mc-n">${n}</b>` : ''}`;
+    sum.innerHTML = `${ICON.filter}<span>${e(t('filters'))}</span>${n ? `<b class="mc-n" aria-hidden="true">${n}</b>` : ''}`;
+    sum.setAttribute('aria-label', n ? t('filtersN', {n}) : t('filters'));
     const body = document.createElement('div');
     body.className = 'mc-filter-body';
+    body.innerHTML = `<button type="button" class="mc-x mc-filter-close" aria-label="${e(t('closeFilters'))}">${ICON.close}</button>`;
     while (sum.nextSibling) body.append(sum.nextSibling);
     const clear = $('clear-filters'), coords = controls.querySelector('details.coordinate-search');
-    if (coords) body.append(coords);
+    if (coords) { body.append(coords); if (saved?.coords) coords.open = true; if (saved?.lat && $('latitude')) $('latitude').value = saved.lat; if (saved?.lng && $('longitude')) $('longitude').value = saved.lng; }
     if (clear) body.append(clear);
     fp.append(body);
     fp.open = wasOpen;
@@ -300,7 +379,7 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   move($('download'), dl); move($('download-csv'), dl);
   db.append(dl);
   const note = document.createElement('p'); note.className = 'mc-note'; note.id = 'mc-dl-note';
-  note.textContent = t('downloadNote', {n: count ?? '…'});
+  note.textContent = t('downloadNote', {n: count ?? '…', layer: layerName});
   db.append(note);
   // About: how to read the map, national potential, then this layer's sources and dates.
   const ab = $('mc-pop-body-about');
@@ -323,21 +402,30 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   $('mc-hint-read').textContent = t('hintRead');
   $('mc-hint-close').setAttribute('aria-label', t('hintClose'));
   apply();
+  $('mc-tabs').scrollLeft = saved?.tabsX || 0;
+  fadeTabs();
+  // Focus goes back to the control the reader used (the new copy of it), not to the page.
+  if (saved?.focus && (document.activeElement === document.body || !document.activeElement)) {
+    try { (document.querySelector('#mc ' + saved.focus) || document.querySelector(saved.focus))?.focus(); } catch {}
+  }
+  saved = null;
 }
 
 /** Called at the end of renderOverview(): the count on the Results button and in the downloads note. */
-export function syncChrome(n) {
+export function syncChrome(n, of = null) {
   if (!built) return;
-  count = n;
+  count = n; total = of;
+  // "14 of 19" whenever a search, filter or area narrows the layer.
   const c = $('mc-count');
-  if (c) c.textContent = n ?? '…';
+  if (c) c.textContent = n == null ? '…' : of ? t('ofTotal', {n, t: of}) : n;
   const note = $('mc-dl-note');
-  if (note) note.textContent = t('downloadNote', {n: n ?? '…'});
+  if (note) note.textContent = t('downloadNote', {n: n ?? '…', layer: layerName});
   const sum = document.querySelector('#mc-filters summary');
   if (sum) {
     const k = filterCount(), b = sum.querySelector('.mc-n');
-    if (k && !b) sum.insertAdjacentHTML('beforeend', `<b class="mc-n">${k}</b>`);
+    if (k && !b) sum.insertAdjacentHTML('beforeend', `<b class="mc-n" aria-hidden="true">${k}</b>`);
     else if (b) { if (k) b.textContent = String(k); else b.remove(); }
+    sum.setAttribute('aria-label', k ? t('filtersN', {n: k}) : t('filters'));
   }
 }
 

@@ -108,3 +108,8 @@ export function breakdown(layer, rows, lang, cwOf) {
   for (const r of rows) { const k = keyFor(r, cwOf); if (k in counts) counts[k]++; }
   return Object.entries(table).map(([k, [color, en, he]]) => ({ key: k, color, label: lang === 'he' ? he : en, count: counts[k] }));
 }
+
+/** Colours of one layer's legend, in legend order (for the dataset tab underlines). */
+export function layerColors(layer) {
+  return Object.values(PALETTE[layer] || {}).map(([c]) => c);
+}

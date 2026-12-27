@@ -219,6 +219,8 @@
   .dash.mc-on .map-layout.list-view,.dash.mc-on .map-layout.map-failed{height:auto;overflow:visible;display:flex}
   .dash.mc-on .map-layout.list-view .dock-results,.dash.mc-on .map-layout.map-failed .dock-results{height:auto!important;border-radius:8px}
 }
+/* On the narrowest phones the open tools grid needs the bottom row, so Results waits until it closes. */
+@media (max-width:360px){.mc:has(.mc-tools.is-open) .mc-results-btn{visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.mc *{transition:none!important;animation:none!important}}
 
 /* An overlay that is loading or failed shows its state, not its key. */

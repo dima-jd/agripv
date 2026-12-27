@@ -65,3 +65,8 @@ test('QA 3: list view and no-map fallback fit the screen and keep the tools abov
   const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
   assert.match(mapjs, /if\(!map\)\{const i=box\.querySelector\('input\[type=checkbox\]'\);if\(i\)\{i\.disabled=true;/);
 });
+
+test('QA 4: desktop list and no-map popups open downwards, so About stays on screen', () => {
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  assert.match(css, /@media \(min-width:900px\)\{\.dash\.mc-on \.list-view \.mc-pop,\.dash\.mc-on \.map-failed \.mc-pop\{top:0;bottom:auto;/);
+});

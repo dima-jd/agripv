@@ -39,3 +39,22 @@ test('Filters keeps a spoken name at every width, and one Escape closes one laye
   assert.doesNotMatch(css, /summary span\{display:none\}/);
   assert.match(chrome, /ev\.defaultPrevented/);
 });
+
+test('QA 2 launch fixes: closed card, map notice, failed overlay, kept coordinates', () => {
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  const card = readFileSync(new URL('../field-card.css', import.meta.url), 'utf8');
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  // A closed record card neither shows nor takes clicks.
+  assert.match(card, /dialog#detail:not\(\[open\]\)\{display:none!important\}/);
+  // On phones the map notice moves into the top column, away from the tools.
+  assert.match(chrome, /function placeStatus\(\)/);
+  assert.doesNotMatch(css, /#map-status\{top:auto;bottom:70px\}/);
+  // An overlay that is loading or failed says so and shows no key or count.
+  assert.match(mapjs, /overlayState\.env=showEnv\?'failed':''/);
+  assert.match(mapjs, /data-overlay-retry/);
+  assert.match(chrome, /overlaysShown = checked\.filter/);
+  // Typed coordinates are found inside their box before it is back in the page.
+  assert.match(chrome, /coords\.querySelector\('#latitude'\)/);
+  // The phone tabs fade only where more tabs are.
+  assert.doesNotMatch(css, /\.mc-data\.is-open \.mc-tabs\{[^}]*mask-image/);
+});

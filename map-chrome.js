@@ -29,6 +29,9 @@ const COPY = {
   closeFilters: ['Close filters', 'סגירת המסננים'],
   ofTotal: ['{n} of {t}', '{n} מתוך {t}'],
   toolsN: ['Map tools, {n} overlays on', 'כלי מפה, {n} שכבות רקע פעילות'],
+  toolsN1: ['Map tools, 1 overlay on', 'כלי מפה, שכבת רקע אחת פעילה'],
+  toolsFailed: ['Map tools. An overlay could not load', 'כלי מפה. שכבת רקע לא נטענה'],
+  overlayFailedTitle: ['An overlay could not load', 'שכבת רקע לא נטענה'],
   dataNamed: ['Choose a dataset. Showing: {name}', 'בחירת מערך נתונים. מוצג: {name}'],
   overlaysOn: ['{n} overlay on', '{n} שכבות רקע פעילות'],
   overlaysOnN: ['{n} overlays on', '{n} שכבות רקע פעילות'],
@@ -38,6 +41,7 @@ const COPY = {
   hintClose: ['Close tip', 'סגירת הטיפ'],
   close: ['Close', 'סגירה'],
 };
+let overlaysShown = 0, overlaysFailed = 0;
 let lang = 'en', mapRef = null, built = false, userMoved = false, count = null, total = null, wasList = false, lastLayer = '', layerName = '', lastUser = 0, saved = null, overlayFocus = '';
 const open = {data: false, tools: false, pop: '', results: null};
 const t = (k, v = {}) => COPY[k][lang === 'he' ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -104,7 +108,8 @@ function apply() {
   $('mc-active').setAttribute('aria-label', t('dataNamed', {name: layerName}));
   setOpen([$('mc-tools-btn')], $('mc-tools-menu'), open.tools);
   $('mc-tools').classList.toggle('is-open', open.tools);
-  $('mc-tools-btn').setAttribute('aria-label', open.tools ? t('toolsClose') : t('tools'));
+  // One place sets the tools button's name, so it always matches its badge (QA 2, item 19).
+  $('mc-tools-btn').setAttribute('aria-label', open.tools ? t('toolsClose') : overlaysFailed ? t('toolsFailed') : overlaysShown ? t(overlaysShown === 1 ? 'toolsN1' : 'toolsN', {n: overlaysShown}) : t('tools'));
   for (const k of ['overlays', 'downloads', 'about']) {
     const on = open.tools && open.pop === k;
     setOpen([$('mc-btn-' + k)], $('mc-pop-' + k), on);
@@ -112,7 +117,7 @@ function apply() {
   }
   const res = resultsOpen();
   layout.classList.toggle('mc-results-open', res);
-  if (narrow()) document.querySelector('.dock-results')?.toggleAttribute('inert', !res && !wasList);
+  if (narrow()) document.querySelector('.dock-results')?.toggleAttribute('inert', (!res && !wasList) || !!$('detail')?.open);
   else document.querySelector('.dock-results')?.removeAttribute('inert');
   $('mc-results-btn').setAttribute('aria-expanded', String(res));
 }
@@ -211,18 +216,20 @@ export function initChrome(map, nextLang) {
     if (!$('mc-hint').hidden) dismiss();
   });
   // A click on the map closes open menus, not the results list.
-  map?.on('click', () => { if (open.data || open.tools) { closeAll(); apply(); } });
+  map?.on('click', () => { if (open.data || open.tools || document.querySelector('#mc-filters details[open]')) { closeAll(); apply(); } });
   // "Search this area" shows only after the reader moves the map themselves.
   // A move counts when it follows the reader's own pointer, wheel, touch or key on the map
   // (zoom buttons included), so the map fitting itself to results doesn't show it.
-  const mark = () => { if (!userMoved) { userMoved = true; syncArea(); } };
+  // The reader's gesture counts for one move only, so the map fitting itself afterwards doesn't show it (QA 2, item 09).
+  const mark = () => { lastUser = 0; if (!userMoved) { userMoved = true; syncArea(); } };
   const touch = () => { lastUser = Date.now(); };
   const el = map?.getContainer?.();
   for (const k of ['pointerdown', 'wheel', 'touchstart', 'keydown']) el?.addEventListener(k, touch, {passive: true, capture: true});
   map?.on('dragend', mark);
   map?.on('moveend', () => { if (Date.now() - lastUser < 1500) mark(); });
-  document.addEventListener('click', ev => { if (ev.target.closest?.('#search-area,#clear-area')) { userMoved = false; } }, true);
-  matchMedia('(max-width: 899px)').addEventListener?.('change', apply);
+  document.addEventListener('click', ev => { if (ev.target.closest?.('#search-area,#clear-area')) { userMoved = false; lastUser = 0; } }, true);
+  matchMedia('(max-width: 899px)').addEventListener?.('change', () => { apply(); placeStatus(); fadeTabs(); });
+  addEventListener('resize', fadeTabs, {passive: true});
   // First visit: one tip, closed for good with ×.
   let seen = false;
   try { seen = localStorage.getItem(HINT_KEY) === '1'; } catch {}
@@ -247,10 +254,23 @@ function liftLegends() {
     const box = tg.querySelector('input[type=checkbox]'), lg = tg.querySelector(':scope > .constraint-legend');
     const old = legend.querySelector(`[data-kind="${kind}"]`);
     if (!box?.checked) { old?.remove(); tg.querySelector('.mc-legend-inpop')?.remove(); return; }
-    if (!lg) return;
+    const label = tg.querySelector('label')?.textContent.trim().replace(/^(Show|הצגת)\s+/, '') || '';
+    // Loading or failed: the map card says so, with Retry, and shows no key (QA 2, item 11).
+    const state = tg.querySelector('.overlay-state');
+    if (state) {
+      if (old?.dataset.state === state.textContent) return;
+      const card = document.createElement('div');
+      card.className = 'mc-legend-card' + (tg.classList.contains('is-failed') ? ' is-failed' : '');
+      card.dataset.kind = kind; card.dataset.state = state.textContent;
+      card.innerHTML = `<p class="micro">${e(label)}</p>`;
+      const copy = state.cloneNode(true); copy.removeAttribute('role'); card.append(copy);
+      if (old) old.replaceWith(card); else legend.append(card);
+      tg.querySelector('.mc-legend-inpop')?.remove();
+      return;
+    }
+    if (!lg) { if (old?.dataset.state) old.remove(); return; }
     const card = document.createElement('div');
     card.className = 'mc-legend-card'; card.dataset.kind = kind;
-    const label = tg.querySelector('label')?.textContent.trim().replace(/^(Show|הצגת)\s+/, '') || '';
     card.innerHTML = `<p class="micro">${e(label)}</p>`;
     card.append(lg);
     if (old) old.replaceWith(card); else legend.append(card);
@@ -262,11 +282,14 @@ function liftLegends() {
   });
   if (overlayFocus && (document.activeElement === document.body || !document.activeElement)) $(overlayFocus)?.focus();
   legend.hidden = !legend.children.length;
-  const on = ob.querySelectorAll('input[type=checkbox]:checked').length;
+  // The badge counts overlays that are drawn on the map; a failed one shows "!" instead.
+  const checked = [...ob.querySelectorAll('.constraint-toggle')].filter(tg => tg.querySelector('input[type=checkbox]')?.checked);
+  overlaysFailed = checked.filter(tg => tg.classList.contains('is-failed')).length;
+  overlaysShown = checked.filter(tg => !tg.classList.contains('is-failed') && !tg.classList.contains('is-loading')).length;
   const badge = $('mc-badge');
-  if (badge) { badge.hidden = !on; badge.textContent = on ? String(on) : ''; }
-  $('mc-tools-btn').title = on ? t(on === 1 ? 'overlaysOn' : 'overlaysOnN', {n: on}) : t('tools');
-  if (!open.tools) $('mc-tools-btn').setAttribute('aria-label', on ? t('toolsN', {n: on}) : t('tools'));
+  if (badge) { badge.hidden = !overlaysShown && !overlaysFailed; badge.textContent = overlaysFailed ? '!' : overlaysShown ? String(overlaysShown) : ''; badge.classList.toggle('is-failed', !!overlaysFailed); }
+  $('mc-tools-btn').title = overlaysFailed ? t('overlayFailedTitle') : overlaysShown ? t(overlaysShown === 1 ? 'overlaysOn' : 'overlaysOnN', {n: overlaysShown}) : t('tools');
+  apply();
 }
 
 function fadeTabs() {
@@ -293,8 +316,13 @@ export function clearChrome() {
   if (!built) return;
   // Keep what the reader had going: focus, an open Filters box, coordinates typed so far.
   const a = document.activeElement, mc = $('mc');
+  let focus = '';
+  if (a && a !== document.body) {
+    if (a.dataset?.lang && a.closest('#map-header')) focus = `#map-header [data-lang="${a.dataset.lang}"]`;
+    else if (mc?.contains(a) || document.querySelector('.dock-results')?.contains(a)) focus = a.dataset?.layer ? `[data-layer="${a.dataset.layer}"]` : a.id ? '#' + a.id : a.closest('#mc-filters summary') ? '#mc-filters summary' : '';
+  }
   saved = {
-    focus: a && a !== document.body && (mc?.contains(a) || document.querySelector('.dock-results')?.contains(a)) ? (a.dataset?.layer ? `[data-layer="${a.dataset.layer}"]` : a.id ? '#' + a.id : '') : '',
+    focus,
     filters: !!document.querySelector('#mc-filters details[open]'),
     coords: !!document.querySelector('#mc-filters details.coordinate-search[open]'),
     lat: $('latitude')?.value || '', lng: $('longitude')?.value || '',
@@ -311,6 +339,7 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   if (!built) return;
   lang = nextLang;
   // In list view (or with no map) the results list is the page, so it stays open.
+  const backToMap = wasList && !list;
   if (list) open.results = true;
   else if (wasList) open.results = false;
   wasList = !!list;
@@ -350,7 +379,7 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
     body.innerHTML = `<button type="button" class="mc-x mc-filter-close" aria-label="${e(t('closeFilters'))}">${ICON.close}</button>`;
     while (sum.nextSibling) body.append(sum.nextSibling);
     const clear = $('clear-filters'), coords = controls.querySelector('details.coordinate-search');
-    if (coords) { body.append(coords); if (saved?.coords) coords.open = true; if (saved?.lat && $('latitude')) $('latitude').value = saved.lat; if (saved?.lng && $('longitude')) $('longitude').value = saved.lng; }
+    if (coords) { body.append(coords); if (saved?.coords) coords.open = true; const la = coords.querySelector('#latitude'), lo = coords.querySelector('#longitude'); if (saved?.lat && la) la.value = saved.lat; if (saved?.lng && lo) lo.value = saved.lng; }
     if (clear) body.append(clear);
     fp.append(body);
     fp.open = wasOpen;
@@ -405,10 +434,29 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   $('mc-tabs').scrollLeft = saved?.tabsX || 0;
   fadeTabs();
   // Focus goes back to the control the reader used (the new copy of it), not to the page.
-  if (saved?.focus && (document.activeElement === document.body || !document.activeElement)) {
-    try { (document.querySelector('#mc ' + saved.focus) || document.querySelector(saved.focus))?.focus(); } catch {}
+  // When that control is gone or hidden, it goes to the one that took its place (QA 2, item 08).
+  const lost = () => !document.activeElement || document.activeElement === document.body;
+  if (saved?.focus && lost()) {
+    const swap = {'#view-toggle': backToMap ? '#mc-results-btn' : '', '#search-area': '#clear-area', '#clear-area': userMoved ? '#search-area' : '#mc-filters summary'}[saved.focus];
+    for (const sel of [swap, saved.focus, '#mc-filters summary']) {
+      if (!sel || !lost()) continue;
+      let el = null;
+      try { el = document.querySelector('#mc ' + sel) || document.querySelector(sel); } catch {}
+      if (el && el.getClientRects().length && !el.closest('[hidden],[inert]')) el.focus();
+    }
   }
   saved = null;
+  placeStatus();
+}
+
+// On phones the map notice (tiles unavailable, Retry) sits in the top column, so it never covers
+// the tools or the Results button; elsewhere it stays on the map (QA 2, item 12).
+function placeStatus() {
+  const st = $('map-status'), top = document.querySelector('#mc .mc-top'), area = document.querySelector('.map-area');
+  if (!st || !top || !area) return;
+  const failed = document.querySelector('.map-layout')?.classList.contains('map-failed');
+  if (narrow() && !failed) { if (st.parentElement !== top) top.append(st); }
+  else if (st.parentElement !== area) area.append(st);
 }
 
 /** Called at the end of renderOverview(): the count on the Results button and in the downloads note. */

@@ -68,7 +68,7 @@
 .mc-filter-box>summary::-webkit-details-marker{display:none}
 .dash .mc .mc-filter-box[open]>summary{background:var(--lf-spruce);border-color:var(--lf-spruce);color:var(--lf-paper)}
 .mc-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--lf-lime);color:var(--lf-spruce);font-size:12px}
-.mc-filter-body{padding-top:40px!important;position:absolute;top:52px;inset-inline-start:0;width:310px;max-height:calc(100dvh - 240px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 10px 30px #102d2930}
+.mc-filter-body{z-index:2;padding-top:40px!important;position:absolute;top:52px;inset-inline-start:0;width:310px;max-height:calc(100dvh - 240px);overflow:auto;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 10px 30px #102d2930}
 .mc-filter-close{position:absolute;top:4px;inset-inline-end:4px}
 .mc-filter-body .map-select,.mc-filter-body select{width:100%;min-height:44px;font-size:16px}
 .mc-filter-body .filter-label{margin-top:4px;font-size:13px;color:var(--muted)}
@@ -183,8 +183,7 @@
   .mc-data{flex:none}
   .mc-data{flex-wrap:wrap}
   .mc-legend{position:static;flex:1 0 100%;min-width:0;max-width:100%}
-  .mc-data.is-open .mc-tabs{flex:1 1 0;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
-  [dir=rtl] .mc-data.is-open .mc-tabs{-webkit-mask-image:linear-gradient(to left,#000 85%,transparent);mask-image:linear-gradient(to left,#000 85%,transparent)}
+  .mc-data.is-open .mc-tabs{flex:1 1 0;min-width:0}
   .mc-legend #overview{width:100%;max-height:34dvh}
   .mc-find{flex-wrap:wrap}
   .mc-search{flex:1 1 0;min-width:0}
@@ -205,12 +204,14 @@
   .mc-legend-inpop{display:block;margin:6px 0 0 30px}
   .mc-legend-inpop .constraint-legend{margin:0;padding:0;list-style:none}
   .mc-legend-inpop .constraint-legend li{display:flex;align-items:center;gap:10px;padding:2px 0;font-size:13px}
-  .mc:has(.mc-tools.is-open) .mc-overlay-legend{display:none}
+  .mc:has(.mc-pop:not([hidden])) .mc-overlay-legend{display:none}
   .dash.mc-on .map-layout.map-failed .map-area,.dash.mc-on .map-layout.list-view .map-area{position:static;height:auto}
-  .dash.mc-on #map-status{top:auto;bottom:70px}
+  /* On phones the map notice sits in the top column, under search, clear of the tools and the Results button. */
+  .dash.mc-on .mc-top #map-status{position:static;transform:none;inset:auto;margin:0;max-width:none;z-index:auto}
   .mc-status{position:static;max-width:none;flex:1 0 100%}
-  .mc-hint,[dir=rtl] .mc-hint{bottom:calc(var(--mc-edge) + 64px);left:var(--mc-edge);right:var(--mc-edge);transform:none;max-width:none;font-size:13px;flex-wrap:wrap;border-radius:14px;padding:8px 6px 8px 14px}
-  [dir=rtl] .mc-hint{padding:8px 14px 8px 6px}
+  /* The tip ends before the zoom buttons on the right, so it never covers them. */
+  .mc-hint,[dir=rtl] .mc-hint{bottom:calc(var(--mc-edge) + 64px);left:var(--mc-edge);right:56px;transform:none;max-width:none;font-size:13px;flex-wrap:wrap;border-radius:14px;padding:8px 6px 8px 14px}
+  [dir=rtl] .mc-hint{padding:8px 14px 8px 6px;left:56px;right:var(--mc-edge)}
   .mc-hint p{flex:1 0 calc(100% - 46px);min-width:0}
   .mc-hint-read{order:3}
   .mc-find .mc-area{z-index:1}
@@ -219,3 +220,12 @@
   .dash.mc-on .map-layout.list-view .dock-results,.dash.mc-on .map-layout.map-failed .dock-results{height:auto!important;border-radius:8px}
 }
 @media (prefers-reduced-motion:reduce){.mc *{transition:none!important;animation:none!important}}
+
+/* An overlay that is loading or failed shows its state, not its key. */
+.mc .constraint-toggle.is-loading .constraint-legend,.mc .constraint-toggle.is-failed .constraint-legend,
+.mc .constraint-toggle.is-loading>.source-note:not(.overlay-state),.mc .constraint-toggle.is-failed>.source-note:not(.overlay-state){display:none}
+.overlay-state{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mc-legend-card.is-failed{border-color:#b45309;background:#fff8eb}
+.mc-legend-card .overlay-state{margin:0;font-size:13px;color:var(--fg)}
+.overlay-retry{min-height:36px;padding:0 12px;border:1px solid var(--lf-forest);border-radius:18px;background:#fff;color:var(--lf-forest);font:600 13px var(--font);cursor:pointer}
+.mc-badge.is-failed{background:#fde68a;border-color:#b45309;color:#7c2d12}

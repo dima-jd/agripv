@@ -112,3 +112,14 @@ test('Round 182: the card names where the reader came from', () => {
   assert.match(chrome, /all = card\.closeAll && fromResults/);
   assert.doesNotMatch(chrome, /card\.back\b/);
 });
+
+test('Round 178: Hebrew map metadata from the first byte, short Hebrew plan titles', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const head = html.slice(0, html.indexOf('<script type="module"'));
+  assert.match(head, /get\('lang'\)!=='he'\)return;[^<]*h\.lang='he';h\.dir='rtl';document\.title=T/);
+  assert.match(head, /מידע תכנוני אינו אישור להקמה/);
+  const build = readFileSync(new URL('../scripts/build-plan-pages.mjs', import.meta.url), 'utf8');
+  assert.match(build, /const fit=c=>c\.find\(x=>x\.length<=60\)/);
+  const page = readFileSync(new URL('../plans/202-0396283/he/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<title>מעלה גלבע 202-0396283: מאושרת \| AgriPV<\/title>/);
+});

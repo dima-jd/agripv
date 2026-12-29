@@ -82,3 +82,18 @@ test('Round 166: one results/record panel with Back, and the dataset date on pho
   assert.match(chrome, /<time datetime="\$\{e\(fresh\.iso\)\}">/);
   assert.doesNotMatch(chrome, /new Date\(\)/);
 });
+
+test('Round 171: card history entry, phone search hint, tab step buttons', () => {
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  // Closing a card the reader opened goes back to its own tagged entry instead of pushing a new one.
+  assert.match(mapjs, /history\.replaceState\(\{agripvCard:id,parent\}/);
+  assert.match(mapjs, /if\(tag&&stateURL\(location\.href,curState\(\)\)===tag\.parent\)history\.back\(\);else syncURL\(false\);/);
+  assert.doesNotMatch(mapjs, /if\(record\)\{record='';syncURL\(true\);\}/);
+  // Browser Back or Forward that only changes the record opens or closes the card without redrawing the list.
+  assert.match(mapjs, /record=s\.record\|\|'';if\(record\)select\(record,false\);else if\(dialog\.open\)dialog\.close\(\);return;/);
+  assert.match(chrome, /searchShort: \['Search the map', 'חיפוש במפה'\]/);
+  assert.match(chrome, /tabsNext: \['More datasets', 'לשכבות נוספות'\]/);
+  assert.match(css, /\.mc \.mc-tabs-step\{[^}]*width:44px;height:44px/);
+  assert.doesNotMatch(css, /\.mc-tabs\.more-end\{/);
+});

@@ -16,7 +16,12 @@ const e = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&l
 const COPY = {
   data: ['Choose a dataset', 'בחירת מערך נתונים'],
   dataClose: ['Close datasets', 'סגירת מערכי הנתונים'],
-  datasets: ['Datasets', 'מערכי נתונים'],
+  datasets: ['Map datasets', 'שכבות מידע במפה'],
+  tabsNext: ['More datasets', 'לשכבות נוספות'],
+  tabsPrev: ['Previous datasets', 'לשכבות הקודמות'],
+  searchShort: ['Search the map', 'חיפוש במפה'],
+  searchLabel: ['Find a place, project, crop or source ID', 'חיפוש מקום, פרויקט, גידול או מזהה מקור'],
+  restored: ['Results restored', 'התוצאות שוחזרו'],
   results: ['Results', 'תוצאות'],
   closeResults: ['Close results', 'סגירת התוצאות'],
   tools: ['Map tools', 'כלי מפה'],
@@ -77,7 +82,7 @@ function skeleton() {
     <button type="button" class="mc-active" id="mc-active" aria-expanded="false" aria-controls="mc-data-panel"><span class="mc-active-name" id="mc-active-name"></span><span id="mc-active-bars"></span>${ICON.chevron}</button>
     <p class="mc-date" id="mc-date" hidden></p>
     <div class="mc-data-panel" id="mc-data-panel" hidden>
-      <div class="mc-tabs" id="mc-tabs" role="group"></div>
+      <div class="mc-tabs-wrap" id="mc-tabs-wrap"><button type="button" class="mc-tabs-step mc-tabs-prev" id="mc-tabs-prev" hidden>${ICON.chevron}</button><div class="mc-tabs" id="mc-tabs" role="group"></div><button type="button" class="mc-tabs-step mc-tabs-next" id="mc-tabs-next" hidden>${ICON.chevron}</button></div>
       <div class="mc-legend" id="mc-legend"><p class="mc-date mc-date-legend" id="mc-date-legend" hidden></p></div>
     </div>
   </div>
@@ -255,6 +260,11 @@ export function initChrome(map, nextLang) {
   $('mc-pop-body-overlays').addEventListener('change', ev => { overlayFocus = ev.target.id || ''; setTimeout(liftLegends); });
   // Tabs: the fade shows only where there are more tabs to scroll to.
   $('mc-tabs').addEventListener('scroll', fadeTabs, {passive: true});
+  $('mc-tabs-prev').onclick = () => stepTabs(-1);
+  $('mc-tabs-next').onclick = () => stepTabs(1);
+  if (window.ResizeObserver) new ResizeObserver(fadeTabs).observe($('mc-tabs'));
+  document.fonts?.ready?.then(fadeTabs);
+  matchMedia('(max-width: 899px)').addEventListener?.('change', labelSearch);
   apply();
 }
 
@@ -309,9 +319,24 @@ function liftLegends() {
 function fadeTabs() {
   const el = $('mc-tabs');
   if (!el) return;
-  const max = el.scrollWidth - el.clientWidth, x = Math.abs(el.scrollLeft);
-  el.classList.toggle('more-end', max > 2 && x < max - 2);
-  el.classList.toggle('more-start', max > 2 && x > 2);
+  // Measured from the first and last tab against the strip, so it works the same way in
+  // English and Hebrew whatever sign the browser gives scrollLeft (round 171).
+  const tabs = el.querySelectorAll('.mc-tab'), r = el.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+  let start = false, end = false;
+  if (tabs.length && r.width) {
+    const a = tabs[0].getBoundingClientRect(), z = tabs[tabs.length - 1].getBoundingClientRect();
+    start = rtl ? a.right > r.right + 2 : a.left < r.left - 2;
+    end = rtl ? z.left < r.left - 2 : z.right > r.right + 2;
+  }
+  el.classList.toggle('more-start', start); el.classList.toggle('more-end', end);
+  if ($('mc-tabs-prev')) $('mc-tabs-prev').hidden = !start;
+  if ($('mc-tabs-next')) $('mc-tabs-next').hidden = !end;
+}
+
+function stepTabs(dir) {
+  const el = $('mc-tabs'), rtl = document.documentElement.dir === 'rtl';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollBy({left: dir * (rtl ? -1 : 1) * Math.max(80, el.clientWidth * .7), behavior: reduce ? 'auto' : 'smooth'});
 }
 
 function dismiss() { const h = $('mc-hint'); if (!h || h.hidden) return; h.hidden = true; try { localStorage.setItem(HINT_KEY, '1'); } catch {} }
@@ -446,6 +471,9 @@ export function arrangeChrome(nextLang, {layer, labels, list} = {}) {
   $('mc-hint-close').setAttribute('aria-label', t('hintClose'));
   renderDate();
   labelBack();
+  labelSearch();
+  $('mc-tabs-prev').setAttribute('aria-label', t('tabsPrev'));
+  $('mc-tabs-next').setAttribute('aria-label', t('tabsNext'));
   apply();
   $('mc-tabs').scrollLeft = saved?.tabsX || 0;
   fadeTabs();
@@ -531,9 +559,11 @@ function initCardNav() {
   }).observe(d, {attributes: true, attributeFilter: ['open']});
   // Runs after map.js's own close handler has put focus back, so × can move it to Results.
   d.addEventListener('close', () => {
-    const all = card.closeAll && card.back && !wasList;
+    const all = card.closeAll && card.back && !wasList, wasBack = card.back && !wasList;
     card.back = false; card.closeAll = false;
-    if (all) { open.results = false; apply(); $('mc-results-btn')?.focus(); } else apply();
+    if (all) { open.results = false; apply(); $('mc-results-btn')?.focus(); return; }
+    apply();
+    if (wasBack && resultsOpen()) { const live = $('result-live'); if (live) live.textContent = t('restored'); }
   });
 }
 
@@ -560,4 +590,19 @@ function backToResults() {
     if (h) { h.tabIndex = -1; h.focus(); }
     if (id) { const live = $('result-live'); if (live) live.textContent = t('noMatch'); }
   });
+}
+
+// Phones get a short search hint; the full one stays on desktop, and the spoken label is the
+// same at every width. Only the hint changes, so a typed query is never touched (round 171).
+let longHint = '';
+function labelSearch() {
+  const q = $('map-query');
+  if (!q) return;
+  if (!q.dataset.mcLong) q.dataset.mcLong = q.getAttribute('placeholder') || '';
+  longHint = q.dataset.mcLong;
+  q.placeholder = narrow() ? t('searchShort') : longHint;
+  q.setAttribute('aria-label', t('searchLabel'));
+  q.setAttribute('dir', 'auto');
+  const lab = document.querySelector('label[for="map-query"]');
+  if (lab) lab.textContent = t('searchLabel');
 }

@@ -123,3 +123,22 @@ test('Round 178: Hebrew map metadata from the first byte, short Hebrew plan titl
   const page = readFileSync(new URL('../plans/202-0396283/he/index.html', import.meta.url), 'utf8');
   assert.match(page, /<title>מעלה גלבע 202-0396283: מאושרת \| AgriPV<\/title>/);
 });
+
+test('Rounds 183 and 184: Hebrew landing page and planning-record structured data', () => {
+  const he = readFileSync(new URL('../he/index.html', import.meta.url), 'utf8');
+  assert.match(he, /^<!doctype html>\n<html lang="he" dir="rtl">/);
+  assert.match(he, /<link rel="canonical" href="https:\/\/agripv\.spfi\.co\.il\/he\/">/);
+  assert.doesNotMatch(he, /<script(?! type="application\/ld\+json")/); // no map library, no scripts
+  assert.match(he, /href="https:\/\/agripv\.spfi\.co\.il\/\?lang=he">לפתיחת המפה האינטראקטיבית/);
+  const plans = JSON.parse(readFileSync(new URL('../data/plans.json', import.meta.url), 'utf8'));
+  assert.match(he, new RegExp(`<b>${plans.features.length} רשומות תכנון`));
+  const ld = s => [...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const site = ld(readFileSync(new URL('../plans/201-0961607/index.html', import.meta.url), 'utf8'))[0]['@graph'];
+  assert.ok(site.some(n => n['@type'] === 'CreativeWork' && n.identifier === '201-0961607' && n.about));
+  assert.ok(site.some(n => n['@type'] === 'Place' && n.geo));
+  const nat = ld(readFileSync(new URL('../plans/p99005249620/index.html', import.meta.url), 'utf8'))[0]['@graph'];
+  assert.ok(!nat.some(n => n['@type'] === 'Place' && n.geo), 'national framework has no point');
+  assert.ok(nat.some(n => n.spatialCoverage?.name === 'Israel'));
+  const map = ld(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+  assert.equal(map[0]['@type'], 'WebApplication');
+});

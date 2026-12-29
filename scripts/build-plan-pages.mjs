@@ -145,8 +145,14 @@ function planPage(r,lang){
  const fit=c=>c.find(x=>x.length<=60)||c[c.length-1];
  const title=r.national?(he?fit([`${nameL} ${r.planNumber} במרשם האגרו־וולטאי: ${st.he} | AgriPV ישראל`,`${nameL} ${r.planNumber} במרשם האגרו־וולטאי: ${st.he}`]):`${nameL} ${r.planNumber} in the AgriPV register: ${st.en} | AgriPV Israel`):he?fit([`תוכנית אגרו־וולטאית ${nameL} ${r.planNumber}: ${st.he} | AgriPV ישראל`,`${nameL} ${r.planNumber}: ${st.he} | AgriPV`,`${nameL} ${r.planNumber} | AgriPV`]):`${nameL} agrivoltaic plan ${r.planNumber}: ${st.en} | AgriPV Israel`;
  const desc=he?`תוכנית אתר אגרו־וולטאי ${nameL}${areaTxt?`, ${areaTxt} דונם`:''}${r.distHe?`, ${r.distHe}`:''}. סטטוס רשמי: ${st.he}${stDate?` (${stDate})`:''}. מועדים, קווי מתאר, מפה וקישור לרשומה הרשמית.`:`Agrivoltaic (AgriPV) site plan ${r.planNumber} at ${nameL}${areaTxt?`, ${areaTxt} dunam`:''}${r.distEn?` in the ${r.distEn}`:''}. Official status: ${st.en}${stDate?` (${stDate})`:''}. Dates, outline, map and the official record.`;
- const ld={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:he?'AgriPV ישראל':'AgriPV Israel',item:he?SITE+'/?lang=he':SITE+'/'},{'@type':'ListItem',position:2,name:he?'כל התוכניות':'All plans',item:`${SITE}/plans/${he?'he/':''}`},{'@type':'ListItem',position:3,name:`${nameL} ${r.planNumber}`,item:url}]},
-  {'@type':'WebPage',name:title,url,inLanguage:lang,dateModified:readOf(r),isPartOf:{'@type':'WebSite',name:'AgriPV Israel',url:SITE+'/'},about:{'@type':'Place',name:`${nameL} ${he?'תוכנית':'plan'} ${r.planNumber}`,...(r.c?{geo:{'@type':'GeoCoordinates',latitude:r.c[1],longitude:r.c[0]}}:{})}}]};
+ const ld={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:he?'AgriPV ישראל':'AgriPV Israel',item:he?SITE+'/he/':SITE+'/'},{'@type':'ListItem',position:2,name:he?'כל התוכניות':'All plans',item:`${SITE}/plans/${he?'he/':''}`},{'@type':'ListItem',position:3,name:`${nameL} ${r.planNumber}`,item:url}]},
+  // Sam's round 184: the page is about a planning record (a document), which is about a proposed site.
+  // The national framework covers Israel, so it gets no point. No capacity, owner or build date is asserted.
+  {'@type':'WebPage','@id':url+'#page',name:title,url,inLanguage:lang,dateModified:readOf(r),isPartOf:{'@type':'WebSite','@id':SITE+'/#website',name:'AgriPV Israel',url:SITE+'/'},mainEntity:{'@id':url+'#planning-record'}},
+  {'@type':'CreativeWork','@id':url+'#planning-record',name:r.national?`${nameL} ${r.planNumber}`:`${nameL} ${he?'תוכנית אגרו־וולטאית':'agrivoltaic site plan'} ${r.planNumber}`,identifier:r.planNumber,inLanguage:'he',url,...(r.url?{isBasedOn:r.url}:{}),
+   description:he?`רשומת תכנון: ${st.he}${stDate?` (סטטוס מ־${stDate})`:''}. אינה ראיה להקמה או להפעלה.`:`Planning record: ${st.en}${stDate?` (status dated ${stDate})`:''}. Not proof of construction or operation.`,
+   ...(r.national?{spatialCoverage:{'@type':'Place',name:he?'ישראל':'Israel'}}:{about:{'@id':url+'#proposed-site'}})},
+  ...(r.national?[]:[{'@type':'Place','@id':url+'#proposed-site',name:`${nameL} ${he?'תוכנית':'plan'} ${r.planNumber}`,...(r.c?{geo:{'@type':'GeoCoordinates',latitude:r.c[1],longitude:r.c[0]}}:{})}])]};
  const lead=he
   ?`זו רשומת התכנון הרשמית של תוכנית לאתר אגרו־וולטאי${areaTxt?` בשטח ${areaTxt} דונם`:''}${r.locs.length&&!r.national?` ב${esc(r.locs.join(', '))}`:''}${r.regions.length===1?`, במרחב התכנון ${esc(r.regions[0])}`:''}${r.distHe?` (${esc(r.distHe)})`:''}. מינהל התכנון מסווג אותה כ״${esc(r.stage)}״${r.sub?`, ${esc(r.sub)}`:''}${stDate?`, בסטטוס מ־${esc(stDate)}`:''}. רשומת תכנון מראה מה מותר לבנות, לא מה נבנה.`
   :`This is the official planning record for an agrivoltaic site plan${areaTxt?` of ${areaTxt} dunam`:''}${r.locsEn.length&&!r.national?` at ${esc(nameL)}`:''}${r.distEn?`, ${r.golan||r.national?'':'in the '}${esc(r.distEn)}`:''}. The Planning Administration lists it as ${esc(r.stage)} (${esc(st.en)})${r.sub?`, ${esc(r.sub)} (${esc(subEn[r.sub]||'')})`:''}${stDate?`, with the status dated ${esc(stDate)}`:''}. A planning record shows what may be built, not what has been built.`;
@@ -157,7 +163,7 @@ function planPage(r,lang){
   ?`<p class="unknown"><b>מה SPFI עוד לא יודעת:</b> ${r.spatial?.constructionWatch?.category==='observed_physical'?'':'האם נבנו באתר פאנלים והאם מעבדים בו חקלאות; '}מה ההספק המתוכנן במגה־ואט; האם ומתי יקבל האתר חיבור לרשת; ומי מחזיק בזכויות בקרקע. הרשומה במרשם התכנון אינה מספקת אף אחד מהנתונים האלה.</p>`
   :`<p class="unknown"><b>What SPFI does not know yet:</b> ${r.spatial?.constructionWatch?.category==='observed_physical'?'':'whether panels have been built here or crops are farmed under them; '}the planned capacity in megawatts; whether and when the site gets a grid connection; and who holds the land rights. The planning register gives none of these.</p>`;
  return head({lang,title,desc,url,alt,ld})+
- `<p class="crumbs"><a href="${he?SITE+'/?lang=he':SITE+'/'}">${he?'AgriPV ישראל':'AgriPV Israel'}</a> / <a href="${SITE}/plans/${he?'he/':''}">${he?'כל התוכניות':'All plans'}</a></p>
+ `<p class="crumbs"><a href="${he?SITE+'/he/':SITE+'/'}">${he?'AgriPV ישראל':'AgriPV Israel'}</a> / <a href="${SITE}/plans/${he?'he/':''}">${he?'כל התוכניות':'All plans'}</a></p>
 <h1>${esc(nameL)}: ${r.national?(he?'תוכנית במרשם האגרו־וולטאי':'plan in the AgriPV register'):(he?'תוכנית לאתר אגרו־וולטאי':'agrivoltaic site plan')} ${esc(r.planNumber)}</h1>
 <p class="lead">${lead}</p>
 <div class="figs">${figs.map(([v,l])=>`<div class="fig"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
@@ -186,7 +192,7 @@ function indexPage(lang){
  const groups={};for(const r of records){const k=r.national?(he?'ארציות':'National'):(he?r.distHe:r.distEn)||'—';(groups[k]??=[]).push(r);}
  const gk=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
  return head({lang,title,desc,url,alt,ld})+
- `<p class="crumbs"><a href="${he?SITE+'/?lang=he':SITE+'/'}">${he?'AgriPV ישראל':'AgriPV Israel'}</a></p>
+ `<p class="crumbs"><a href="${he?SITE+'/he/':SITE+'/'}">${he?'AgriPV ישראל':'AgriPV Israel'}</a></p>
 <h1>${he?`כל ${n} התוכניות לאגרו־וולטאי במרשם התכנון`:`All ${n} agrivoltaic plans in Israel's planning register`}</h1>
 <p class="lead">${he?`שכבת AGRO של מינהל התכנון מונה ${n} תוכניות לאתרים שמשלבים חקלאות וייצור חשמל סולארי. ${counts.approved} מאושרות. תוכנית מאושרת אינה היתר בנייה, חיבור לרשת או ראיה לכך שמעבדים בה חקלאות. לכל תוכנית יש כאן עמוד עם הסטטוס, המועדים וקווי המתאר.`:`The Planning Administration's AGRO layer lists ${n} plans for sites that combine farming with solar power. ${counts.approved} are approved. An approved plan is not a building permit, a grid connection or evidence of farming. Each plan has a page here with its status, dates and outline.`}</p>
 <div class="bar" role="img" aria-label="${esc(order.map(k=>`${lab[k]}: ${counts[k]}`).join(', '))}">${order.map(k=>`<i style="width:${(counts[k]/n*100).toFixed(2)}%;background:${tone[k]}"></i>`).join('')}</div>
@@ -200,11 +206,63 @@ const write=(p,s)=>{mkdirSync(dirname(p),{recursive:true});writeFileSync(p,s);};
 write(join(out,'index.html'),indexPage('en'));write(join(out,'he','index.html'),indexPage('he'));
 for(const r of records){write(join(out,r.slug,'index.html'),planPage(r,'en'));write(join(out,r.slug,'he','index.html'),planPage(r,'he'));}
 
+// Hebrew landing page for the atlas (Sam's round 183): static, Hebrew from the first byte, no map library.
+// Its numbers come from the same data as the plan pages, with their dates, so they are never typed by hand.
+// There is no English equivalent, so it is self-canonical with no language pair.
+function landingPage(){
+ const url=`${SITE}/he/`;const n=records.length;const nat=records.filter(r=>r.national).length;
+ const approved=records.filter(r=>r.st.key==='approved').length;
+ const pubs=projects.length;const checks=projects.map(p=>(JSON.stringify(p).match(/"checkedAt":"(\d{4}-\d{2}-\d{2})/g)||[]).map(x=>x.slice(-10)).sort().at(-1)).filter(Boolean).sort();
+ const from=fmtDay(checks[0],'he'),to=fmtDay(checks.at(-1),'he');
+ const title='מפת אגרו־וולטאי בישראל | תוכניות ופרויקטים | AgriPV ישראל';
+ const desc='מפה פתוחה של תוכניות ופרויקטים אגרו־וולטאיים בישראל. חפשו לפי יישוב, גידול ושלב, בדקו מקורות ותאריכים והורידו נתונים.';
+ const map=`${SITE}/?lang=he`;
+ const readHe=fmtDay(regAt,'he')+(lastRead!==regAt?`, עם בדיקות חוזרות של תוכניות בודדות עד ${fmtDay(lastRead,'he')}`:'');
+ const ld={'@context':'https://schema.org','@graph':[
+  {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'he',dateModified:lastRead,isPartOf:{'@type':'WebSite','@id':SITE+'/#website',name:'AgriPV Israel',url:SITE+'/'},about:{'@id':map+'#application'},significantLink:[map,`${SITE}/plans/he/`,`${SITE}/fields/he/`]},
+  {'@type':'WebApplication','@id':map+'#application',name:'מפת אגרו־וולטאי בישראל',url:map,inLanguage:'he',description:'מפה של פרויקטים שנבדקו, תוכניות תכנון וחלקות מועמדות. אין בה קביעת התאמה, היתר או אישור להקמה.',applicationCategory:'EducationalApplication',operatingSystem:'Web browser',isAccessibleForFree:true,publisher:{'@type':'Organization','@id':SPFI+'/#organization',name:'SPFI',url:SPFI+'/'}}]};
+ const extra=`.hero{background:#102d29;color:#fff;border-radius:14px;padding:22px 20px;margin:10px 0 18px}.hero h1{color:#fff;margin-top:0}.hero p{margin:0 0 14px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}.cta a{display:inline-block;border-radius:999px;padding:11px 18px;font-weight:700;text-decoration:none;min-height:44px}
+.cta .go{background:#d4f56d;color:#102d29}.cta .alt{border:1px solid #9fb3ab;color:#fff}.sec{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 6px;font-size:15px}.sec a{color:#d4f56d}
+.strip{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 18px}.strip b{font-size:17px}.strip p{margin:4px 0 0}
+.preview{display:block;margin:0 0 6px}.preview img{width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}.links a{border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:600}`;
+ return `<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}"><link rel="alternate" hreflang="he" href="${url}">
+<link rel="icon" href="/favicon.svg">
+<meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="he_IL"><meta property="og:image" content="${SITE}/agripv-preview-he.png"><meta property="og:image:alt" content="AgriPV ישראל: חקלאות וסולאר, מפת ראיות פתוחה"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>
+<style>${css}
+${extra}</style></head><body>
+<div class="top"><a class="brand" href="${url}">AgriPV ישראל</a><a href="${SITE}/" hreflang="en" lang="en">English map</a></div><main>
+<section class="hero"><h1>מפת אגרו־וולטאי בישראל</h1>
+<p>איפה בישראל מתקדם השילוב בין חקלאות לייצור חשמל סולארי? האטלס של SPFI מרכז במקום אחד תוכניות תכנון, פרויקטים שנבדקו ומידע על חלקות חקלאיות. אפשר לחפש יישוב, שם פרויקט או מספר תוכנית, לעבור בין שכבות המידע ולפתוח את הרשומה שמעניינת אתכם. לכל רשומה מוצגים המקור והתאריך, כדי שתוכלו לבדוק בעצמכם על מה מבוסס המידע.</p>
+<div class="cta"><a class="go" href="${map}">לפתיחת המפה האינטראקטיבית</a><a class="alt" href="${SITE}/plans/he/">לכל התוכניות לפי מחוז</a></div>
+<p class="sec"><a href="${SITE}/fields/he/">בדיקת חלקה חקלאית</a><a href="${SPFI}/he/methods/">איך קוראים את הנתונים</a></p></section>
+<div class="strip"><b>${n} רשומות תכנון (כולל ${nat===1?'מסגרת ארצית אחת':`${nat} מסגרות ארציות`}) · ${approved} מסווגות כמאושרות · ${pubs} רשומות פרויקטים שנבדקו</b>
+<p class="official">מרשם התכנון (שכבת AGRO של מינהל התכנון) נקרא ב־${readHe}. רשומות הפרויקטים נבדקו בין ${from} ל־${to}. אלה מספרים נכון לתאריכים האלה, לא ספירה חיה. ״מאושרת״ היא סיווג תכנוני, לא היתר בנייה או חיבור לרשת.</p></div>
+<a class="preview" href="${map}"><img src="${SITE}/agripv-preview-he.png" width="1200" height="630" loading="lazy" alt="תצוגה מקדימה של מפת האגרו־וולטאי בישראל. המפה עצמה נפתחת בקישור."></a>
+<h2>מתוכנית על הנייר לפרויקט בשטח</h2>
+<p>אגרו־וולטאיקה משלבת פעילות חקלאית וייצור חשמל פוטו־וולטאי באותו שטח. לא כל תוכנית מגיעה להקמה, ולא כל מתקן שהוכרז כבר מחובר לרשת. במרשם התכנון אנחנו מבחינים בין תוכניות שעמדו בתנאי סף, תוכניות בהליכי הפקדה ותוכניות שמסווגות כמאושרות. בנפרד אנחנו מציגים פרויקטים שנבדקו באמצעות ראיות ציבוריות, ובהם אתרים פעילים, מתקנים בבנייה ופיילוטים מחקריים. בכל מקרה חשוב לקרוא את מועד העדכון של הרשומה ואת מסמך המקור, ולא להסיק מהצבע במפה שמתקן כבר מייצר חשמל.</p>
+<div class="links"><a href="${SITE}/plans/he/">לכל התוכניות</a><a href="${SITE}/?lang=he&amp;layer=projects">לפרויקטים במפה</a></div>
+<h2>מחפשים מידע על חלקה חקלאית?</h2>
+<p>חקלאים, יזמים וחוקרים יכולים להתחיל בחיפוש לפי יישוב או מזהה חלקה. שכבות התכנון והרגישות הסביבתית מסייעות לזהות נושאים שדורשים בדיקה נוספת. אפשר להשוות בין אזורים, לעיין בפרויקטים קרובים ולבדוק אילו נתונים עדיין חסרים. המפה אינה קובעת התאמה משפטית, הנדסית או חקלאית, ואינה מהווה אישור בנייה, זכויות בקרקע או התחייבות לחיבור לרשת. לפני החלטה על השקעה או שינוי בשימוש בקרקע יש לפנות למסמכי התכנון, לגורמים המוסמכים ולבעלי המקצוע המתאימים.</p>
+<div class="links"><a href="${SITE}/fields/he/">בדיקת חלקה</a><a href="${SPFI}/he/article-agripv-pilot-call-host-farmer-guide/">מדריך לחקלאים</a></div>
+<h2>נתונים פתוחים שאפשר לבדוק</h2>
+<p>האטלס מיועד גם למי שרוצה להבין את התמונה הארצית: עיתונאים, חוקרים, מקבלי החלטות וכל מי שמתעניין באנרגיה ובחקלאות. הרשומות כוללות קישורים למקורות הציבוריים שמהם נאסף המידע, ובמקרים המתאימים גם את קווי המתאר של התוכנית. אפשר לעיין ברשימה במקום במפה ולהוריד את הנתונים הזמינים, לפי המסננים ובהתאם לתנאי השימוש. כשנתון חסר, אנחנו מסמנים אותו כחסר ולא מנחשים, ומפרידים בין מה שתוכנן, מה שהוקם ומה שנמדד בפועל. כך אפשר לחזור למקור, להשוות בין מועדים ולצטט נתונים עם תאריך ברור. מצאתם טעות? נשמח לקבל הפניה למסמך המקורי דרך עמוד התיקונים.</p>
+<div class="links"><a href="${SPFI}/he/methods/">שיטות העבודה והמקורות</a><a href="${SPFI}/he/corrections/">דיווח על תיקון</a></div>
+<footer>מקורות: מינהל התכנון, שכבת AGRO, נקראה ב־${readHe}; רשומות הפרויקטים של SPFI, נבדקו בין ${from} ל־${to}. למידע מחייב יש לפנות לרשומה הרשמית במבא״ת. עמוד של <a href="${SPFI}/he/">SPFI</a>.</footer></main></body></html>
+`;
+}
+write(join(root,'he','index.html'),landingPage());
+
 // English locality names for the map's field cards (plans and candidate fields), from the same table as these pages
 {const cand=JSON.parse(readFileSync(join(root,'data/candidates.json'),'utf8'));const need=new Set([...records.flatMap(r=>r.locs),...(cand.features||[]).map(f=>f.properties?.locality).filter(Boolean)]);const names={};for(const n of [...need].sort())if(enName[n])names[n]=enName[n];writeFileSync(join(root,'locality-en.js'),'// Generated by scripts/build-plan-pages.mjs from fields/locality-names-en.json (CBS Localities 2023; some spellings by SPFI).\nexport const localityEn='+JSON.stringify(names)+';\n');}
 // sitemap: keep existing non-plan entries, then add plan pages
-const sm=readFileSync(join(root,'sitemap.xml'),'utf8').replace(/\n? <url><loc>https:\/\/agripv\.spfi\.co\.il\/plans\/[\s\S]*?<\/url>/g,'');
+const sm=readFileSync(join(root,'sitemap.xml'),'utf8').replace(/\n? <url><loc>https:\/\/agripv\.spfi\.co\.il\/(?:plans\/|he\/<)[\s\S]*?<\/url>/g,'');
 const entry=(a,b,at=regAt)=>[a,b].map(u=>` <url><loc>${u}</loc><lastmod>${at}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${a}"/><xhtml:link rel="alternate" hreflang="he" href="${b}"/></url>`).join('\n');
-const add=[entry(`${SITE}/plans/`,`${SITE}/plans/he/`,lastRead),...records.map(r=>entry(pageURL(r,'en'),pageURL(r,'he'),readOf(r)))].join('\n');
+const add=[` <url><loc>${SITE}/he/</loc><lastmod>${lastRead}</lastmod></url>`,entry(`${SITE}/plans/`,`${SITE}/plans/he/`,lastRead),...records.map(r=>entry(pageURL(r,'en'),pageURL(r,'he'),readOf(r)))].join('\n');
 writeFileSync(join(root,'sitemap.xml'),sm.replace('</urlset>',add+'\n</urlset>'));
 console.log(`plan pages: ${records.length} plans, ${records.length*2+2} pages`);

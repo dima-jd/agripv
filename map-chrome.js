@@ -47,6 +47,9 @@ const COPY = {
   close: ['Close', 'סגירה'],
   back: ['Back to results', 'חזרה לתוצאות'],
   backShort: ['Back to results', 'לתוצאות'],
+  backMap: ['Back to map', 'חזרה למפה'],
+  backMapShort: ['Back to map', 'למפה'],
+  viewMap: ['View map', 'הצגת המפה'],
   noMatch: ['Record no longer matches the filters.', 'הרשומה כבר אינה תואמת את המסננים.'],
   dateLoading: ['Date loading…', 'טוען תאריך…'],
   dateError: ['Date unavailable', 'התאריך אינו זמין'],
@@ -54,7 +57,7 @@ const COPY = {
   olderChecks: ['Older checks', 'בדיקות ישנות'],
   dateHelp: ['How these dates work', 'איך התאריכים עובדים'],
 };
-let overlaysShown = 0, overlaysFailed = 0, fresh = null, card = {back: false, closeAll: false, deep: false};
+let overlaysShown = 0, overlaysFailed = 0, fresh = null, card = {origin: '', pending: '', panel: false, closeAll: false, deep: false};
 let lang = 'en', mapRef = null, built = false, userMoved = false, count = null, total = null, wasList = false, lastLayer = '', layerName = '', lastUser = 0, saved = null, overlayFocus = '';
 const open = {data: false, tools: false, pop: '', results: null};
 const t = (k, v = {}) => COPY[k][lang === 'he' ? 1 : 0].replace(/\{(\w+)\}/g, (_, x) => v[x] ?? '');
@@ -131,7 +134,7 @@ function apply() {
   }
   const res = resultsOpen();
   layout.classList.toggle('mc-results-open', res);
-  layout.classList.toggle('mc-card-open', !!$('detail')?.open && card.back);
+  layout.classList.toggle('mc-card-open', !!$('detail')?.open && card.panel);
   if (narrow()) document.querySelector('.dock-results')?.toggleAttribute('inert', (!res && !wasList) || !!$('detail')?.open);
   else document.querySelector('.dock-results')?.removeAttribute('inert');
   $('mc-results-btn').setAttribute('aria-expanded', String(res));
@@ -535,9 +538,13 @@ export function syncChrome(n, of = null, f) {
 /** List view shows the results list in full; opening it from the map keeps the panel open. */
 export function showResults() { if (!built) return; open.results = true; apply(); }
 
-// One panel: a record opened while the results are showing takes the results' place, with
-// Back to results at its top (round 166). Back closes the card and shows the same list again,
-// at the same scroll, with focus on the same row. The card's own close button closes both.
+// One panel: a record opened while the results are showing takes the results' place (round 166).
+// The button at the card's top names where the reader came from (round 182): a result row gives
+// Back to results, a dot or shape on the map gives Back to map, and a record link opened from
+// outside gives View map, since there is nothing to go back to. map.js says which with cardFrom().
+/** map.js calls this just before it opens a card from a result row ('results') or the map ('map'). */
+export function cardFrom(origin) { card.pending = origin; }
+
 function initCardNav() {
   const d = $('detail');
   if (!d) return;
@@ -547,32 +554,53 @@ function initCardNav() {
   nav.innerHTML = `<button type="button" class="mc-back" id="mc-back">${ICON.chevron}<span class="mc-back-long"></span><span class="mc-back-short" aria-hidden="true"></span></button>`;
   d.prepend(nav);
   labelBack();
-  $('mc-back').onclick = () => backToResults();
+  $('mc-back').onclick = () => card.origin === 'results' ? backToResults() : backToMap();
   // The card's own close (×) closes the whole panel; Escape and Back only close the card.
   d.addEventListener('click', ev => { if (ev.target.closest('[data-fc-close],#close-detail')) card.closeAll = true; }, true);
   new MutationObserver(() => {
     if (d.open) {
-      if (!d.dataset.mcSeen) { d.dataset.mcSeen = '1'; card.back = resultsOpen() || wasList || card.deep; card.closeAll = false; card.deep = false; }
-      nav.hidden = !card.back;
+      // The first origin holds for the whole card session, even if another record opens in it.
+      if (!d.dataset.mcSeen) {
+        d.dataset.mcSeen = '1';
+        card.panel = resultsOpen() || wasList;
+        card.origin = card.pending || (card.deep ? 'deep' : card.panel ? 'results' : 'map');
+        card.closeAll = false; card.deep = false;
+        labelBack();
+      }
+      nav.hidden = !card.origin;
     } else { delete d.dataset.mcSeen; nav.hidden = true; }
+    card.pending = '';
     apply();
   }).observe(d, {attributes: true, attributeFilter: ['open']});
   // Runs after map.js's own close handler has put focus back, so × can move it to Results.
   d.addEventListener('close', () => {
-    const all = card.closeAll && card.back && !wasList, wasBack = card.back && !wasList;
-    card.back = false; card.closeAll = false;
+    const fromResults = card.origin === 'results' && !wasList, all = card.closeAll && fromResults;
+    card.origin = ''; card.panel = false; card.closeAll = false;
     if (all) { open.results = false; apply(); $('mc-results-btn')?.focus(); return; }
     apply();
-    if (wasBack && resultsOpen()) { const live = $('result-live'); if (live) live.textContent = t('restored'); }
+    if (fromResults && resultsOpen()) { const live = $('result-live'); if (live) live.textContent = t('restored'); }
   });
 }
 
 function labelBack() {
   const b = $('mc-back');
   if (!b) return;
-  b.querySelector('.mc-back-long').textContent = t('back');
-  b.querySelector('.mc-back-short').textContent = t('backShort');
-  b.setAttribute('aria-label', t('back'));
+  const [long, short] = {map: ['backMap', 'backMapShort'], deep: ['viewMap', 'viewMap']}[card.origin] || ['back', 'backShort'];
+  b.querySelector('.mc-back-long').textContent = t(long);
+  b.querySelector('.mc-back-short').textContent = t(short);
+  b.setAttribute('aria-label', t(long));
+  b.dataset.origin = card.origin || 'results';
+}
+
+// Back to map and View map close the card and leave the panels as they were: no results list is
+// opened. Focus goes back to the shape the reader used, or to the map if that is gone.
+function backToMap() {
+  $('detail')?.close();
+  requestAnimationFrame(() => {
+    const a = document.activeElement;
+    if (a && a !== document.body && document.contains(a)) return;
+    $('map')?.focus({preventScroll: true});
+  });
 }
 
 function backToResults() {

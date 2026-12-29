@@ -276,3 +276,6 @@ dialog#detail:not(.fc-mode) .mc-card-nav{margin:-28px -26px 12px}
 .mc-tabs-prev{inset-inline-start:-6px}.mc-tabs-next{inset-inline-end:-6px}
 .mc-tabs-prev svg{transform:rotate(90deg)}.mc-tabs-next svg{transform:rotate(-90deg)}
 [dir=rtl] .mc-tabs-prev svg{transform:rotate(-90deg)}[dir=rtl] .mc-tabs-next svg{transform:rotate(90deg)}
+
+/* Round 193: filter and coordinate fields need a 3:1 edge against the white panel (WCAG 1.4.11). */
+.dash .map-select,.dash .mc-filter-body select,.dash .coordinate-search input{border:1px solid #72847b}

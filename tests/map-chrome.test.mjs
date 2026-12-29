@@ -97,3 +97,29 @@ test('Round 171: card history entry, phone search hint, tab step buttons', () =>
   assert.match(css, /\.mc \.mc-tabs-step\{[^}]*width:44px;height:44px/);
   assert.doesNotMatch(css, /\.mc-tabs\.more-end\{/);
 });
+
+test('Round 182: the card names where the reader came from', () => {
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  assert.match(chrome, /backMap: \['Back to map', 'חזרה למפה'\]/);
+  assert.match(chrome, /viewMap: \['View map', 'הצגת המפה'\]/);
+  // map.js says the origin at the click, for rows and for shapes on the map; nothing is guessed from panel state.
+  assert.match(mapjs, /b\.onclick=\(\)=>\{cardFrom\('results'\);select\(b\.dataset\.id\);\}/);
+  assert.match(mapjs, /drawRecords\(map,rows,id=>\{cardFrom\('map'\);select\(id\);\},lang,cwOf\)/);
+  assert.match(chrome, /card\.origin === 'results' \? backToResults\(\) : backToMap\(\)/);
+  // Back to map opens no results list; only a card from the results closes them with ×.
+  const toMap = chrome.slice(chrome.indexOf('function backToMap()'), chrome.indexOf('function backToResults()'));
+  assert.doesNotMatch(toMap, /open\.results = true/);
+  assert.match(chrome, /all = card\.closeAll && fromResults/);
+  assert.doesNotMatch(chrome, /card\.back\b/);
+});
+
+test('Round 178: Hebrew map metadata from the first byte, short Hebrew plan titles', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const head = html.slice(0, html.indexOf('<script type="module"'));
+  assert.match(head, /get\('lang'\)!=='he'\)return;[^<]*h\.lang='he';h\.dir='rtl';document\.title=T/);
+  assert.match(head, /מידע תכנוני אינו אישור להקמה/);
+  const build = readFileSync(new URL('../scripts/build-plan-pages.mjs', import.meta.url), 'utf8');
+  assert.match(build, /const fit=c=>c\.find\(x=>x\.length<=60\)/);
+  const page = readFileSync(new URL('../plans/202-0396283/he/index.html', import.meta.url), 'utf8');
+  assert.match(page, /<title>מעלה גלבע 202-0396283: מאושרת \| AgriPV<\/title>/);
+});

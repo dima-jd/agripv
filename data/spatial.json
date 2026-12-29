@@ -6,12 +6,12 @@
   "sourceBatchId": "agro-2026-12-13-001",
   "projectReviewBatchId": "project-review-2026-09-13",
   "summary": {
-    "totalPlanningRecords": 129,
+    "totalPlanningRecords": 131,
     "constructionWatch": {
       "observed_physical": 3,
       "field_verification_priority": 60,
       "preconstruction_signal": 1,
-      "not_in_watch": 65
+      "not_in_watch": 67
     },
     "screeningPriority": {
       "high": 62,
@@ -9293,6 +9293,40 @@
     {
       "officialPlanId": "6005495476",
       "planNumber": "651-1523133",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "added_after_batch",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The plan entered the AGRO register after the 13 Dec watch batch. It is an early-stage planning record and has not been assessed."
+      },
+      "screening": null
+    },
+    {
+      "officialPlanId": "2005541436",
+      "planNumber": "202-1598549",
+      "projectId": null,
+      "constructionWatch": {
+        "category": "not_in_watch",
+        "label": "Not in construction watch",
+        "basis": "added_after_batch",
+        "stage": "not_assessed",
+        "observedAt": null,
+        "checkedAt": null,
+        "evidenceStatus": "unassessed",
+        "freshness": "not_applicable",
+        "explanation": "The plan entered the AGRO register after the 13 Dec watch batch. It is an early-stage planning record and has not been assessed."
+      },
+      "screening": null
+    },
+    {
+      "officialPlanId": "6005441186",
+      "planNumber": "651-1434299",
       "projectId": null,
       "constructionWatch": {
         "category": "not_in_watch",

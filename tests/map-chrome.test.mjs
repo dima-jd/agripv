@@ -123,3 +123,36 @@ test('Round 178: Hebrew map metadata from the first byte, short Hebrew plan titl
   const page = readFileSync(new URL('../plans/202-0396283/he/index.html', import.meta.url), 'utf8');
   assert.match(page, /<title>מעלה גלבע 202-0396283: מאושרת \| AgriPV<\/title>/);
 });
+
+test('Rounds 183 and 184: Hebrew landing page and planning-record structured data', () => {
+  const he = readFileSync(new URL('../he/index.html', import.meta.url), 'utf8');
+  assert.match(he, /^<!doctype html>\n<html lang="he" dir="rtl">/);
+  assert.match(he, /<link rel="canonical" href="https:\/\/agripv\.spfi\.co\.il\/he\/">/);
+  assert.doesNotMatch(he, /<script(?! type="application\/ld\+json")/); // no map library, no scripts
+  assert.match(he, /href="https:\/\/agripv\.spfi\.co\.il\/\?lang=he">פתיחת המפה/);
+  const plans = JSON.parse(readFileSync(new URL('../data/plans.json', import.meta.url), 'utf8'));
+  assert.match(he, new RegExp(`<b><bdi>${plans.features.length}</bdi></b><span>רשומות תכנון`));
+  const ld = s => [...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+  const site = ld(readFileSync(new URL('../plans/201-0961607/index.html', import.meta.url), 'utf8'))[0]['@graph'];
+  assert.ok(site.some(n => n['@type'] === 'CreativeWork' && n.identifier === '201-0961607' && n.about));
+  assert.ok(site.some(n => n['@type'] === 'Place' && n.geo));
+  const nat = ld(readFileSync(new URL('../plans/p99005249620/index.html', import.meta.url), 'utf8'))[0]['@graph'];
+  assert.ok(!nat.some(n => n['@type'] === 'Place' && n.geo), 'national framework has no point');
+  assert.ok(nat.some(n => n.spatialCoverage?.name === 'Israel'));
+  const map = ld(readFileSync(new URL('../index.html', import.meta.url), 'utf8'));
+  assert.equal(map[0]['@type'], 'WebApplication');
+});
+
+test('Rounds 193 and 194: contrast fixes and map libraries served from the site', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /unpkg\.com/);
+  for (const f of ['vendor/leaflet-1.9.4/leaflet.js', 'vendor/maplibre-gl-4.7.1/maplibre-gl.js', 'vendor/maplibre-gl-leaflet-0.1.3/leaflet-maplibre-gl.js'])
+    assert.match(html, new RegExp(f.replace(/[.]/g, '\\.')));
+  const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dash \.map-select,\.dash \.mc-filter-body select,\.dash \.coordinate-search input\{border:1px solid #72847b\}/);
+  const page = readFileSync(new URL('../plans/202-0396283/index.html', import.meta.url), 'utf8');
+  assert.match(page, /\.fig \.badge\{display:inline-block;color:#fff/);
+  assert.match(page, /<a class="skip" href="#main">/);
+  const mapjs = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
+  assert.match(mapjs, /<input id="latitude" dir="ltr"/);
+});

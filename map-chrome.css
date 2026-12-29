@@ -33,11 +33,6 @@
 
 .mc-tabs{display:flex;gap:2px;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--mc-panel);box-shadow:var(--mc-shadow);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .mc-tabs::-webkit-scrollbar{display:none}
-.mc-tabs.more-end{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
-.mc-tabs.more-start{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
-.mc-tabs.more-start.more-end{-webkit-mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(to right,transparent,#000 12%,#000 88%,transparent)}
-[dir=rtl] .mc-tabs.more-end{-webkit-mask-image:linear-gradient(to left,#000 88%,transparent);mask-image:linear-gradient(to left,#000 88%,transparent)}
-[dir=rtl] .mc-tabs.more-start{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
 .mc .mc-tab{display:inline-flex;flex-direction:column;align-items:stretch;gap:5px;min-height:36px;padding:7px 8px 5px;border:0;border-radius:4px;background:none;color:#555c5a;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap}
 .mc .mc-tab:hover{color:var(--lf-spruce);background:#f1f4ee}
 .mc .mc-tab.active,.mc .mc-tab[aria-pressed=true]{color:var(--lf-spruce);font-weight:700}
@@ -183,7 +178,8 @@
   .mc-data{flex:none}
   .mc-data{flex-wrap:wrap}
   .mc-legend{position:static;flex:1 0 100%;min-width:0;max-width:100%}
-  .mc-data.is-open .mc-tabs{flex:1 1 0;min-width:0}
+  .mc-data.is-open .mc-tabs-wrap{flex:1 1 0;min-width:0}
+  .mc-tabs-wrap .mc-tabs{width:100%}
   .mc-legend #overview{width:100%;max-height:34dvh}
   .mc-find{flex-wrap:wrap}
   .mc-search{flex:1 1 0;min-width:0}
@@ -271,3 +267,12 @@ dialog#detail:not(.fc-mode) .mc-card-nav{margin:-28px -26px 12px}
   .mc-date-legend:not([hidden])+#overview{border-top-left-radius:0;border-top-right-radius:0}
   .mc-legend{flex-direction:column}
 }
+
+/* Round 171: buttons at a clipped edge of the dataset tabs, so readers see there are more and can step to them. */
+.mc-tabs-wrap{position:relative;display:flex;min-width:0;max-width:100%}
+.mc .mc-tabs-step{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #72847b;border-radius:50%;background:#f4f5ec;color:#102d29;box-shadow:var(--mc-shadow);cursor:pointer}
+.mc .mc-tabs-step[hidden]{display:none}
+.mc .mc-tabs-step svg{width:18px;height:18px}
+.mc-tabs-prev{inset-inline-start:-6px}.mc-tabs-next{inset-inline-end:-6px}
+.mc-tabs-prev svg{transform:rotate(90deg)}.mc-tabs-next svg{transform:rotate(-90deg)}
+[dir=rtl] .mc-tabs-prev svg{transform:rotate(-90deg)}[dir=rtl] .mc-tabs-next svg{transform:rotate(90deg)}

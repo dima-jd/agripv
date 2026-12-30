@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
- <url><loc>https://agripv.spfi.co.il/</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/?lang=he"/></url>
- <url><loc>https://agripv.spfi.co.il/?lang=he</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/?lang=he"/></url>
+ <url><loc>https://agripv.spfi.co.il/</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/he/map/"/></url>
+ <url><loc>https://agripv.spfi.co.il/he/map/</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/he/map/"/></url>
  <url><loc>https://agripv.spfi.co.il/fields/</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/fields/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/fields/he/"/></url>
  <url><loc>https://agripv.spfi.co.il/fields/he/</loc><xhtml:link rel="alternate" hreflang="en" href="https://agripv.spfi.co.il/fields/"/><xhtml:link rel="alternate" hreflang="he" href="https://agripv.spfi.co.il/fields/he/"/></url>
  <url><loc>https://agripv.spfi.co.il/he/</loc><lastmod>2026-12-29</lastmod></url>

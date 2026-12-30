@@ -88,7 +88,7 @@ test('Round 171: card history entry, phone search hint, tab step buttons', () =>
   const css = readFileSync(new URL('../map-chrome.css', import.meta.url), 'utf8');
   // Closing a card the reader opened goes back to its own tagged entry instead of pushing a new one.
   assert.match(mapjs, /history\.replaceState\(\{agripvCard:id,parent\}/);
-  assert.match(mapjs, /if\(tag&&stateURL\(location\.href,curState\(\)\)===tag\.parent\)history\.back\(\);else syncURL\(false\);/);
+  assert.match(mapjs, /if\(tag&&stateURL\(here\(\),curState\(\)\)===tag\.parent\)history\.back\(\);else syncURL\(false\);/);
   assert.doesNotMatch(mapjs, /if\(record\)\{record='';syncURL\(true\);\}/);
   // Browser Back or Forward that only changes the record opens or closes the card without redrawing the list.
   assert.match(mapjs, /record=s\.record\|\|'';if\(record\)select\(record,false\);else if\(dialog\.open\)dialog\.close\(\);return;/);
@@ -129,7 +129,7 @@ test('Rounds 183 and 184: Hebrew landing page and planning-record structured dat
   assert.match(he, /^<!doctype html>\n<html lang="he" dir="rtl">/);
   assert.match(he, /<link rel="canonical" href="https:\/\/agripv\.spfi\.co\.il\/he\/">/);
   assert.doesNotMatch(he, /<script(?! type="application\/ld\+json")/); // no map library, no scripts
-  assert.match(he, /href="https:\/\/agripv\.spfi\.co\.il\/\?lang=he">פתיחת המפה/);
+  assert.match(he, /href="https:\/\/agripv\.spfi\.co\.il\/he\/map\/">פתיחת המפה/);
   const plans = JSON.parse(readFileSync(new URL('../data/plans.json', import.meta.url), 'utf8'));
   assert.match(he, new RegExp(`<b><bdi>${plans.features.length}</bdi></b><span>רשומות תכנון`));
   const ld = s => [...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m => JSON.parse(m[1]));

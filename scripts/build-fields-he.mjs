@@ -8,7 +8,8 @@ import { fileURLToPath } from 'node:url';
 const HE = {
   title: 'כל החלקות החקלאיות בישראל — AgriPV ישראל',
   desc: 'כל החלקות החקלאיות ברישום משרד החקלאות, עם סטטוס הסינון של SPFI, הסיבות והדירוג. מחקר ראשוני, לא בדיקת היתכנות.',
-  ogDesc: '200,257 חלקות חקלאיות עם סטטוס הסינון, הסיבות והדירוג. מחקר ראשוני של SPFI על בסיס נתוני משרד החקלאות.',
+  // Round 220: no undated parcel count in the share text.
+  ogDesc: 'עיינו בחלקות החקלאיות, בתוצאות הסינון, בסיבות ובדירוג. בדיקה ראשונית של SPFI על בסיס נתוני משרד החקלאות, לא אישור להקמת מתקן.',
   url: 'https://agripv.spfi.co.il/fields/he/',
   imageAlt: 'AgriPV ישראל, חקלאות וסולאר: מפת ראיות פתוחה',
 };
@@ -26,6 +27,10 @@ export function buildHebrewFields(src) {
     ['<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="he_IL">', '<meta property="og:locale" content="he_IL"><meta property="og:locale:alternate" content="en_US">'],
     ['<meta property="og:image" content="https://agripv.spfi.co.il/agripv-preview.png">', '<meta property="og:image" content="https://agripv.spfi.co.il/agripv-preview-he.png">'],
     [/<meta property="og:image:alt" content="[^"]*">/, `<meta property="og:image:alt" content="${HE.imageAlt}">`],
+    [/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${HE.title}">`],
+    [/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${HE.ogDesc}">`],
+    ['<meta name="twitter:image" content="https://agripv.spfi.co.il/agripv-preview.png">', '<meta name="twitter:image" content="https://agripv.spfi.co.il/agripv-preview-he.png">'],
+    [/<meta name="twitter:image:alt" content="[^"]*">/, `<meta name="twitter:image:alt" content="${HE.imageAlt}">`],
   ];
   let out = src;
   for (const [from, to] of swaps) {

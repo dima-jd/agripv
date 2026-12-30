@@ -91,7 +91,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #a35300;outline-offset:3
 dl{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:6px 14px;margin:0}dt{color:var(--muted);font-size:14px}dd{margin:0}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.actions a{border:1px solid var(--line);border-radius:8px;padding:8px 12px;text-decoration:none;font-weight:600}
 .unknown{background:var(--paper);border-inline-start:4px solid var(--yellow);padding:12px 14px;border-radius:6px}
-ul.plans{list-style:none;padding:0;margin:0}ul.plans li{padding:7px 0;border-bottom:1px solid var(--line)}ul.plans li span{color:var(--muted);font-size:14px}ul.plans .fw{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+ul.plans{list-style:none;padding:0;margin:0}.find{margin:14px 0 4px}.find label{display:block;font-weight:700;margin:0 0 6px}.find input{width:100%;max-width:420px;min-height:44px;font:inherit;padding:8px 12px;border:1px solid #8b9690;border-radius:8px}.find input:focus{outline:3px solid var(--blue);outline-offset:1px}.find .official{margin:6px 0 0}ul.plans li{padding:7px 0;border-bottom:1px solid var(--line)}ul.plans li span{color:var(--muted);font-size:14px}ul.plans .fw{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
 .bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin:8px 0 4px}.bar i{display:block}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px}
 footer{border-top:1px solid var(--line);margin-top:36px;padding-top:14px;font-size:13px;color:var(--muted)}`;
 
@@ -126,13 +126,15 @@ function nearby(r,lang){
  return `<h2>${lang==='he'?'תוכניות נוספות באזור':'Other plans in the area'}</h2><ul class="plans">${pool.map(o=>`<li><a href="${esc(pageURL(o,lang))}">${esc(lang==='he'?labelHe(o):labelEn(o))}</a> <span>· ${esc(o.planNumber||'')} · ${o.area?num(o.area,lang)+(lang==='he'?' דונם':' dunam'):''} · ${esc(lang==='he'?o.st.he:o.st.en)}</span></li>`).join('')}</ul>`;
 }
 
-function head({lang,title,desc,url,alt,ld}){
+function head({lang,title,desc,url,alt,ld,type='article',imgAlt}){
+ const img=`${SITE}/${lang==='he'?'agripv-preview-he.png':'agripv-preview.png'}`,ia=imgAlt||(lang==='he'?'AgriPV ישראל: חקלאות וסולאר, מפת ראיות פתוחה':'AgriPV Israel, farming plus solar: an open evidence map');
  return `<!doctype html>
 <html lang="${lang}" dir="${lang==='he'?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="en" href="${alt.en}"><link rel="alternate" hreflang="he" href="${alt.he}"><link rel="alternate" hreflang="x-default" href="${alt.en}">
 <link rel="icon" href="/favicon.svg">
-<meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="${lang==='he'?'he_IL':'en_US'}"><meta property="og:image" content="${SITE}/${lang==='he'?'agripv-preview-he.png':'agripv-preview.png'}"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="${type}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="${lang==='he'?'he_IL':'en_US'}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(ia)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${img}"><meta name="twitter:image:alt" content="${esc(ia)}">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>
 <style>${css}</style></head><body>
 <a class="skip" href="#main">${lang==='he'?'דילוג לתוכן הראשי':'Skip to main content'}</a>
@@ -147,7 +149,7 @@ function planPage(r,lang){
  // the full title where it fits, then shorter forms; the description still names the plan type.
  const fit=c=>c.find(x=>x.length<=60)||c[c.length-1];
  const title=r.national?(he?fit([`${nameL} ${r.planNumber} במרשם האגרו־וולטאי: ${st.he} | AgriPV ישראל`,`${nameL} ${r.planNumber} במרשם האגרו־וולטאי: ${st.he}`]):`${nameL} ${r.planNumber} in the AgriPV register: ${st.en} | AgriPV Israel`):he?fit([`תוכנית אגרו־וולטאית ${nameL} ${r.planNumber}: ${st.he} | AgriPV ישראל`,`${nameL} ${r.planNumber}: ${st.he} | AgriPV`,`${nameL} ${r.planNumber} | AgriPV`]):`${nameL} agrivoltaic plan ${r.planNumber}: ${st.en} | AgriPV Israel`;
- const desc=he?`תוכנית אתר אגרו־וולטאי ${nameL}${areaTxt?`, ${areaTxt} דונם`:''}${r.distHe?`, ${r.distHe}`:''}. סטטוס רשמי: ${st.he}${stDate?` (${stDate})`:''}. מועדים, קווי מתאר, מפה וקישור לרשומה הרשמית.`:`Agrivoltaic (AgriPV) site plan ${r.planNumber} at ${nameL}${areaTxt?`, ${areaTxt} dunam`:''}${r.distEn?` in the ${r.distEn}`:''}. Official status: ${st.en}${stDate?` (${stDate})`:''}. Dates, outline, map and the official record.`;
+ const desc=r.national?(he?`רשומת מסגרת תכנון ארצית ${r.planNumber}, בסיווג ${st.he} במרשם AGRO${stDate?` (${stDate})`:''}. זו אינה תוכנית אתר אגרו־וולטאי יחיד או היתר בנייה. מועדים וקישור לרשומה הרשמית.`:`National planning framework record ${r.planNumber}, classified as ${st.en} in the AGRO register${stDate?` (${stDate})`:''}. It is not a single agrivoltaic site plan or a building permit. Dates and the official record.`):he?`תוכנית אתר אגרו־וולטאי ${nameL}${areaTxt?`, ${areaTxt} דונם`:''}${r.distHe?`, ${r.distHe}`:''}. סטטוס רשמי: ${st.he}${stDate?` (${stDate})`:''}. מועדים, קווי מתאר, מפה וקישור לרשומה הרשמית.`:`Agrivoltaic (AgriPV) site plan ${r.planNumber} at ${nameL}${areaTxt?`, ${areaTxt} dunam`:''}${r.distEn?` in the ${r.distEn}`:''}. Official status: ${st.en}${stDate?` (${stDate})`:''}. Dates, outline, map and the official record.`;
  const ld={'@context':'https://schema.org','@graph':[{'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:he?'AgriPV ישראל':'AgriPV Israel',item:he?SITE+'/he/':SITE+'/'},{'@type':'ListItem',position:2,name:he?'רשומות התכנון':'Planning records',item:`${SITE}/plans/${he?'he/':''}`},{'@type':'ListItem',position:3,name:`${nameL} ${r.planNumber}`,item:url}]},
   // Sam's round 184: the page is about a planning record (a document), which is about a proposed site.
   // The national framework covers Israel, so it gets no point. No capacity, owner or build date is asserted.
@@ -185,6 +187,10 @@ ${nearby(r,lang)}
 `+foot(lang,readOf(r));
 }
 
+// Text a reader may search the plan list by, in both languages: locality, plan number, stage and district.
+const findText=r=>[labelEn(r),labelHe(r),r.planNumber,r.st.en,r.st.he,r.distEn,r.distHe,...r.locs].filter(Boolean).join(' ').toLowerCase();
+const findScript=lang=>{const he=lang==='he';const one=he?'רשומה אחת מתאימה':'1 matching record',many=he?'{n} רשומות מתאימות':'{n} matching records',none=he?'אין רשומה מתאימה. נסו שם יישוב אחר או מספר תוכנית.':'No matching record. Try another locality or a plan number.';
+ return `(()=>{const box=document.getElementById('find'),q=document.getElementById('plan-q'),out=document.getElementById('plan-count');if(!box||!q)return;box.hidden=false;const rows=[...document.querySelectorAll('ul.plans li[data-find]')];const norm=v=>v.toLowerCase().replace(/[\\u0591-\\u05c7"'׳״]/g,'').replace(/[‐-―־-]/g,' ').replace(/\\s+/g,' ').trim();const keys=rows.map(li=>norm(li.dataset.find)+' '+li.dataset.find.replace(/\\D/g,''));const run=()=>{const t=norm(q.value).split(' ').filter(Boolean);let n=0;rows.forEach((li,i)=>{const hit=t.every(w=>keys[i].includes(w)||(/^\\d+$/.test(w)&&keys[i].includes(w)));li.hidden=!hit;if(hit)n++;});document.querySelectorAll('ul.plans').forEach(ul=>{const show=[...ul.children].some(li=>!li.hidden);ul.hidden=!show;const h=ul.previousElementSibling;if(h&&h.tagName==='H2')h.hidden=!show;});out.textContent=t.length?(n===0?${JSON.stringify(none)}:n===1?${JSON.stringify(one)}:${JSON.stringify(many)}.replace('{n}',n)):'';};q.addEventListener('input',run);const p=new URLSearchParams(location.search).get('q');if(p){q.value=p;run();}})();`;};
 function indexPage(lang){
  const he=lang==='he';const url=`${SITE}/plans/${he?'he/':''}`;const alt={en:`${SITE}/plans/`,he:`${SITE}/plans/he/`};
  const counts={approved:0,deposited:0,threshold:0,other:0};records.forEach(r=>counts[r.st.key]++);const n=records.length;
@@ -197,14 +203,16 @@ function indexPage(lang){
  const order=['approved','deposited','threshold'];const tone=Object.fromEntries(Object.values(statusInfo).map(s=>[s.key,s.tone]));const lab=Object.fromEntries(Object.values(statusInfo).map(s=>[s.key,he?s.he:s.en]));
  const groups={};for(const r of records){const k=r.national?(he?'ארציות':'National'):(he?r.distHe:r.distEn)||'—';(groups[k]??=[]).push(r);}
  const gk=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
- return head({lang,title,desc,url,alt,ld})+
+ return head({lang,title,desc,url,alt,ld,type:'website',imgAlt:he?'רשומות התכנון האגרו־וולטאי בישראל':'AgriPV planning records in Israel'})+
  `<p class="crumbs"><a href="${he?SITE+'/he/':SITE+'/'}">${he?'AgriPV ישראל':'AgriPV Israel'}</a></p>
 <h1>${he?'רשומות תכנון אגרו־וולטאי בישראל':'AgriPV planning records in Israel'}</h1>
 <p class="lead">${he?`<bdi>${n}</bdi> רשומות תכנון: <bdi>${site}</bdi> רשומות של תוכניות לאתרים ו${natHe}. <bdi>${counts.approved}</bdi> רשומות מסווגות כמאושרות: <bdi>${siteApp}</bdi> תוכניות לאתרים${natApp?(natApp===1?' והמסגרת הארצית':` ו־<bdi>${natApp}</bdi> מסגרות ארציות`):''}.`:`${n} planning records: ${site} site-plan records and ${natEn}. ${counts.approved} classified as approved: ${siteApp} site-plan records${natApp?(natApp===1?' and the national framework':` and ${natApp} national frameworks`):''}.`}</p>
 <p class="official">${he?`מקור: מינהל התכנון, מרשם AGRO. נבדק ב־${fmtDay(regAt,'he')}. סיווג רשומת תכנון כמאושרת אינו מעיד על היתר בנייה, חיבור לרשת או מתקן פעיל. לכל רשומה יש כאן עמוד עם הסטטוס, המועדים וקווי המתאר.`:`Source: Planning Administration, AGRO register. Checked ${fmtDay(regAt,'en')}. An approved planning record is not proof of a building permit, grid connection or an operating project. Each record has a page here with its status, dates and outline.`}</p>
 <div class="bar" role="img" aria-label="${esc(order.map(k=>`${lab[k]}: ${counts[k]}`).join(', '))}">${order.map(k=>`<i style="width:${(counts[k]/n*100).toFixed(2)}%;background:${tone[k]}"></i>`).join('')}</div>
 <div class="legend">${order.map(k=>`<span><i style="background:${tone[k]}"></i>${esc(lab[k])}: ${counts[k]}</span>`).join('')}</div>
-${gk.map(g=>`<h2>${esc(g)} <span class="official">· ${groups[g].length}</span></h2><ul class="plans">${groups[g].sort((a,b)=>order.indexOf(a.st.key)-order.indexOf(b.st.key)||(b.area||0)-(a.area||0)).map(r=>`<li><a href="${esc(pageURL(r,lang))}">${esc(he?labelHe(r):labelEn(r))}</a>${r.national?` <b class="fw">${he?'מסגרת ארצית (לא אתר)':'National framework (not a site)'}</b>`:''} <span>· ${esc(r.planNumber||'')} · ${r.area?num(r.area,lang)+(he?' דונם':' dunam'):''} · ${esc(he?r.st.he:r.st.en)}</span></li>`).join('')}</ul>`).join('\n')}
+<div class="find" id="find" hidden><label for="plan-q">${he?'חיפוש לפי יישוב, מספר תוכנית או שלב':'Search by locality, plan number or stage'}</label><input id="plan-q" type="search" autocomplete="off" spellcheck="false"><p id="plan-count" class="official" role="status" aria-live="polite"></p></div>
+${gk.map(g=>`<h2>${esc(g)} <span class="official">· ${groups[g].length}</span></h2><ul class="plans">${groups[g].sort((a,b)=>order.indexOf(a.st.key)-order.indexOf(b.st.key)||(b.area||0)-(a.area||0)).map(r=>`<li data-find="${esc(findText(r))}"><a href="${esc(pageURL(r,lang))}"><bdi>${esc(he?labelHe(r):labelEn(r))}</bdi></a>${r.national?` <b class="fw">${he?'מסגרת ארצית (לא אתר)':'National framework (not a site)'}</b>`:''} <span>· ${esc(r.planNumber||'')} · ${r.area?num(r.area,lang)+(he?' דונם':' dunam'):''} · ${esc(he?r.st.he:r.st.en)}</span></li>`).join('')}</ul>`).join('\n')}
+<script>${findScript(lang)}</script>
 `+foot(lang);
 }
 
@@ -224,7 +232,7 @@ function landingPage(){
  const t=d=>`<time datetime="${d}">${fmtDay(d,'he')}</time>`;
  const title='מפת אגרו־וולטאי בישראל | תוכניות ופרויקטים | AgriPV ישראל';
  const desc='מפה פתוחה של תוכניות ופרויקטים אגרו־וולטאיים בישראל. חפשו לפי יישוב, גידול ושלב, בדקו מקורות ותאריכים והורידו נתונים.';
- const map=`${SITE}/?lang=he`;const list=`${SITE}/?lang=he&amp;layer=projects&amp;view=list`;
+ const map=`${SITE}/he/map/`;const list=`${SITE}/he/map/?layer=projects&amp;view=list`;
  const ld={'@context':'https://schema.org','@graph':[
   {'@type':'WebPage','@id':url+'#page',url,name:title,description:desc,inLanguage:'he',dateModified:lastRead,isPartOf:{'@type':'WebSite','@id':SITE+'/#website',name:'AgriPV Israel',url:SITE+'/'},about:{'@id':map+'#application'},significantLink:[map,`${SITE}/plans/he/`,`${SITE}/fields/he/`]},
   {'@type':'WebApplication','@id':map+'#application',name:'מפת אגרו־וולטאי בישראל',url:map,inLanguage:'he',description:'מפה של פרויקטים שנבדקו, תוכניות תכנון וחלקות מועמדות. אין בה קביעת התאמה, היתר או אישור להקמה.',applicationCategory:'EducationalApplication',operatingSystem:'Web browser',isAccessibleForFree:true,publisher:{'@type':'Organization','@id':SPFI+'/#organization',name:'SPFI',url:SPFI+'/'}}]};
@@ -245,7 +253,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding-top:12px;font-si
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}"><link rel="alternate" hreflang="he" href="${url}">
 <link rel="icon" href="/favicon.svg">
-<meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="he_IL"><meta property="og:image" content="${SITE}/agripv-preview-he.png"><meta property="og:image:alt" content="AgriPV ישראל: חקלאות וסולאר, מפת ראיות פתוחה"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="AgriPV Israel"><meta property="og:type" content="website"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:locale" content="he_IL"><meta property="og:image" content="${SITE}/agripv-preview-he.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="AgriPV ישראל: חקלאות וסולאר, מפת ראיות פתוחה"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${SITE}/agripv-preview-he.png"><meta name="twitter:image:alt" content="AgriPV ישראל: חקלאות וסולאר, מפת ראיות פתוחה">
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>
 <style>
 ${style}
@@ -287,7 +295,7 @@ ${style}
 <section aria-labelledby="data"><h2 id="data">נתונים, מקורות ותיקונים</h2>
 <p>אפשר לעיין ברשומות גם ללא תצוגת המפה, לבדוק מקורות ציבוריים ולפתוח את מסמכי התכנון במבא״ת. לכתבה, מחקר או השוואה בין אזורים יש לציין את מקור הנתון, את תאריך התצפית או הבדיקה ואת סיווג הרשומה. כך לא מבלבלים בין תוכנית שאושרה לבין מתקן שהוקם או תוצאות שנמדדו בשטח.</p>
 <p>במפה ניתן לפתוח את כלי ההורדה ולייצא את הנתונים הזמינים לפי המסננים, בכפוף לתנאי השימוש. אם מצאתם טעות, אפשר להצביע על הרשומה ולצרף קישור למסמך המקורי דרך עמוד התיקונים.</p>
-<div class="links"><a href="${SITE}/?lang=he&amp;layer=projects">מפה וכלי הורדה</a><a href="${SPFI}/he/methods/">שיטות עבודה ומקורות</a><a href="${SPFI}/he/corrections/">דיווח על תיקון</a></div></section>
+<div class="links"><a href="${SITE}/he/map/?layer=projects">מפה וכלי הורדה</a><a href="${SPFI}/he/methods/">שיטות עבודה ומקורות</a><a href="${SPFI}/he/corrections/">דיווח על תיקון</a></div></section>
 <footer>מידע עצמאי של <bdi>SPFI</bdi>. הנתונים אינם תחליף לרשומה הרשמית במבא״ת.<br><a href="https://mavat.iplan.gov.il/">מינהל התכנון – מבא״ת</a><a href="${SPFI}/he/">SPFI בעברית</a></footer>
 </main></body></html>
 `;

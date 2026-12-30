@@ -60,7 +60,7 @@ test('the mobile menu handler opens no more than one menu',()=>{
 });
 test('search entry points and the share image refer to the public site',()=>{
   const html=text('index.html');
-  assert.match(html,/hreflang="he" href="https:\/\/agripv\.spfi\.co\.il\/\?lang=he"/);
+  assert.match(html,/hreflang="he" href="https:\/\/agripv\.spfi\.co\.il\/he\/map\/"/);
   assert.match(html,/og:image" content="https:\/\/agripv\.spfi\.co\.il\/agripv-preview\.png"/);
   assert.match(text('robots.txt'),/https:\/\/agripv\.spfi\.co\.il\/sitemap\.xml/);
   assert.match(text('404.html'),/href="\/fields\/"/);

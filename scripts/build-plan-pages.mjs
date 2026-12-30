@@ -138,7 +138,7 @@ function head({lang,title,desc,url,alt,ld,type='article',imgAlt}){
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g,'\\u003c')}</script>
 <style>${css}</style></head><body>
 <a class="skip" href="#main">${lang==='he'?'דילוג לתוכן הראשי':'Skip to main content'}</a>
-<div class="top"><a class="brand" href="${lang==='he'?SITE+'/?lang=he':SITE+'/'}">${lang==='he'?'AgriPV ישראל':'AgriPV Israel'}</a><a href="${lang==='he'?alt.en:alt.he}" hreflang="${lang==='he'?'en':'he'}" lang="${lang==='he'?'en':'he'}">${lang==='he'?'English':'עברית'}</a></div><main id="main">`;
+<div class="top"><a class="brand" href="${lang==='he'?SITE+'/?lang=he':SITE+'/'}">${lang==='he'?'AgriPV ישראל':'AgriPV Israel'}</a><a href="${lang==='he'?alt.en:alt.he}" hreflang="${lang==='he'?'en':'he'}" lang="${lang==='he'?'en':'he'}" aria-label="${lang==='he'?'English':'עברית'}">${lang==='he'?'EN':'HE'}</a></div><main id="main">`;
 }
 const foot=(lang,at=regAt)=>`<footer>${lang==='he'?`מקור: מינהל התכנון, שכבת AGRO, נקראה ב־${fmtDay(at,'he')}. למידע מחייב יש לפנות לרשומה הרשמית במבא״ת. שמות היישובים: הלמ״ס, קובץ היישובים 2023. עמוד של <a href="${SPFI}/he/">SPFI</a>.`:`Source: Israel Planning Administration (מינהל התכנון), AGRO layer, read on ${fmtDay(at,'en')}. For authoritative or legally binding information, use the official record on Mavat. Locality names: Israel Central Bureau of Statistics, Localities 2023; some spellings by SPFI. A page by <a href="${SPFI}/en/">SPFI</a>.`}</footer></main></body></html>\n`;
 

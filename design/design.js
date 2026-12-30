@@ -66,7 +66,7 @@ function render() {
   back.href = `../?lang=${lang}&layer=candidates${id ? '&record=' + encodeURIComponent(id) : ''}`;
   back.textContent = t('← Back to map', '→ חזרה למפה');
   document.getElementById('brand').href = `../?lang=${lang}`;
-  const lt = document.getElementById('lang-toggle'); lt.textContent = lang === 'he' ? 'English' : 'עברית'; lt.onclick = () => { lang = lang === 'he' ? 'en' : 'he'; sync(); render(); };
+  const lt = document.getElementById('lang-toggle'); lt.textContent = lang === 'he' ? 'EN' : 'HE'; lt.setAttribute('aria-label', lang === 'he' ? 'English' : 'עברית'); lt.onclick = () => { lang = lang === 'he' ? 'en' : 'he'; sync(); render(); };
   const main = document.getElementById('design-main');
   if (!field) {
     document.title = t('Concept designs — AgriPV Israel', 'תכנוני קונספט — AgriPV ישראל');

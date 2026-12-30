@@ -1,4 +1,5 @@
 import {coverageHTML} from './coverage-view.js';
+import {lightStyle,wantsLightBasemap,LIGHT_STYLE_SOURCE} from './basemap-light.js';
 import {trackEvent} from '../analytics.js';
 import {parseCoordinates,containsPoint} from './field-check.js';
 import {nationalHTML,evidenceExtra,govMapLink,layerSourceNote,sourceAttribution} from './potential-view.js';
@@ -37,7 +38,7 @@ function curState(){return{lang,layer,query,district,stage,record,view,category,
 function syncURL(push=false){const u=stateURL(location.href,curState());if(u!==location.href)history[push?'pushState':'replaceState'](push?null:(record&&history.state?.agripvCard?{...history.state,agripvCard:record}:null),'',u);}
 
 const t=(en,he)=>lang==='he'?he:en;
-const labels={projects:['Projects','פרויקטים'],plans:['Planning records','תוכניות אגרו־וולטאיות'],pvplans:['Solar (PV) plans','תוכניות סולאריות'],storage:['Storage plans','תוכניות אגירה'],candidates:['Candidate fields','חלקות מועמדות'],potential:['National potential','פוטנציאל ארצי'],outcomes:['Reported results','תוצאות מדווחות'],spatial:['Construction watch','מעקב הקמה']};
+const labels={projects:['Projects','פרויקטים'],plans:['AgriPV planning records','רשומות תכנון אגרו־וולטאי'],pvplans:['Solar (PV) plans','תוכניות סולאריות'],storage:['Storage plans','תוכניות אגירה'],candidates:['Candidate fields','חלקות מועמדות'],potential:['National potential','פוטנציאל ארצי'],outcomes:['Reported results','תוצאות מדווחות'],spatial:['Construction watch','מעקב הקמה']};
 let registry={sources:[]},provenance={};
 const field=(p,n)=>p['AGRO_csv_'+n];
 const publicClaim=p=>p.claims?.find(c=>c.property==='actual_implementation_stage');
@@ -153,8 +154,11 @@ if(map && L.maplibreGL && window.maplibregl){
  try{
   pane=map.createPane('vectorBasemap');
   pane.style.zIndex=200;
-  vector=L.maplibreGL({pane:'vectorBasemap',style:'https://tiles.openfreemap.org/styles/positron',attributionControl:false});
+  // Round 202: ?basemap=light starts from an empty style and loads Positron through lightStyle(); otherwise Positron as before.
+  const light=wantsLightBasemap(location.search);
+  vector=L.maplibreGL({pane:'vectorBasemap',style:light?{version:8,sources:{},layers:[]}:'https://tiles.openfreemap.org/styles/positron',attributionControl:false});
   vector.on('tileerror',tileError).addTo(map);
+  if(light)vector.getMaplibreMap?.()?.setStyle(LIGHT_STYLE_SOURCE,{diff:false,transformStyle:(_,next)=>lightStyle(next)});
   tiles=vector;
   map.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener noreferrer">Leaflet</a> | <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>');
  }catch{

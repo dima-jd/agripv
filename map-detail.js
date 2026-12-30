@@ -4,7 +4,7 @@ import {fieldCardHTML,planCardHTML,candidateCardHTML} from './field-card.js';
 import {districtLabels,planLayers,safeURL,dateOnly,stageClaim as publicClaim,evidenceFreshness,projectClaimFreshness} from './map-data.js';
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FACTORS={shape:['Field shape','צורת החלקה'],area:['Field area','שטח החלקה'],record_recency:['Ministry record recency','עדכניות הרשומה במשרד'],attribute_completeness:['Data completeness','שלמות הנתונים'],planning_clearance:['No overlap with AGRO plans','אין חפיפה לתוכניות AGRO']};
-const labels={projects:['Projects','פרויקטים'],plans:['Planning records','תוכניות אגרו־וולטאיות'],pvplans:['Solar (PV) plans','תוכניות סולאריות'],storage:['Energy storage plans','תוכניות אגירה'],candidates:['Candidate fields','חלקות מועמדות']};
+const labels={projects:['Projects','פרויקטים'],plans:['AgriPV planning records','רשומות תכנון אגרו־וולטאי'],pvplans:['Solar (PV) plans','תוכניות סולאריות'],storage:['Energy storage plans','תוכניות אגירה'],candidates:['Candidate fields','חלקות מועמדות']};
 const stageHe={construction:'בבנייה',permitting_procurement:'היתרים ורכש',planning:'בתכנון',permits_procurement:'היתרים ורכש',operational:'פעיל',under_construction:'בבנייה',planned:'מתוכנן',unknown:'לא ידוע',pilot_operational:'פיילוט פעיל',commissioned:'הופעל',announced:'הוכרז',research_pilot:'פיילוט מחקר'};
 const sourceLink=(url,name)=>{const href=safeURL(url);return href?'<a href="'+e(href)+'" target="_blank" rel="noopener noreferrer">'+e(name)+' ↗</a>':e(name);};
 const LOCATION_PRECISION={

@@ -6,13 +6,13 @@ import {readerConfig} from '../reader-config.js';
 const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 
 test('corrections go to the published SPFI contact address',()=>{
-  assert.equal(readerConfig.contactEmail,'hello@spfi.co.il');
+  assert.equal(readerConfig.contactEmail,'dima.agripv@gmail.com');
 });
 
 test('a record correction opens a prefilled email naming the record link',()=>{
   const url='https://agripv.spfi.co.il/?lang=en&layer=projects&record=p1';
   const href=correctionHref({title:'Beit HaEmek',url,lang:'en'});
-  assert.ok(href.startsWith('mailto:hello@spfi.co.il?subject='));
+  assert.ok(href.startsWith('mailto:dima.agripv@gmail.com?subject='));
   const q=new URLSearchParams(href.split('?')[1]);
   assert.equal(q.get('subject'),'AgriPV correction: Beit HaEmek');
   assert.ok(q.get('body').startsWith('Record: '+url));

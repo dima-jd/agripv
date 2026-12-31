@@ -1,2 +1,2 @@
 // Public destinations only. Never put API keys here.
-export const readerConfig={newsletterSignupURL:'',contactEmail:'hello@spfi.co.il'};
+export const readerConfig={newsletterSignupURL:'',contactEmail:'dima.agripv@gmail.com'};

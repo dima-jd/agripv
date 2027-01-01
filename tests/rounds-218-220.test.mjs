@@ -24,7 +24,7 @@ test('Round 219: the plan index has a search box that only filters the static li
     const html=text(p);
     assert.match(html,/<div class="find" id="find" hidden>/,p);
     assert.match(html,/<li data-find="[^"]*651-1434299[^"]*"><a href="https:\/\/agripv\.spfi\.co\.il\/plans\//,p);
-    assert.equal((html.match(/<li data-find=/g)||[]).length,131,p);
+    assert.equal((html.match(/<li data-find=/g)||[]).length,134,p);
   }
   assert.match(text('plans/index.html'),/<a href="[^"]*"><bdi>[^<]*<\/bdi><\/a>/);
 });

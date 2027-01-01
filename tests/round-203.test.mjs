@@ -16,7 +16,7 @@ test('round 203: the plan index keeps site-plan records apart from the national 
   assert.ok(en.includes(`${approved} classified as approved`));
   assert.match(en, /An approved planning record is not proof of a building permit, grid connection or an operating project\./);
   assert.match(en, /National framework \(not a site\)/); assert.match(he, /מסגרת ארצית \(לא אתר\)/);
-  assert.match(en, /Checked \d+ [A-Z][a-z]{2} 2026\./); assert.match(he, /נבדק ב־\d+ ב/);
+  assert.match(en, /Checked \d+ [A-Z][a-z]{2} 20\d\d\./); assert.match(he, /נבדק ב־\d+ ב/);
 });
 
 test('round 203: the field map says what is loading, recovers from a failed load and keeps credits below the map', () => {

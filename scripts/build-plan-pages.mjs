@@ -16,7 +16,7 @@ const loc=read('fields/locality-names-en.json');
 // Locality names in English: CBS list first, then SPFI transliterations for names the CBS file spells differently.
 const enName={};
 for(const [k,v] of Object.entries(loc.names)) for(const part of k.split('\t')) enName[part.trim()]=v;
-Object.assign(enName,{'אילת השחר':'Ayelet HaShahar','אל-עזי':'Al-Azi','אלמות':'Alumot','בטחה':'Bitha','דברת':'Daverat','כנרת':'Kinneret','מולדת בני ברית':'Moledet','מזרע':'Mizra','מסלות':'Mesilot','מעלה גלבע':"Ma'ale Gilboa",'מרחביה (קבוץ)':'Merhavia (kibbutz)','נגה':'Noga','נוה איתן':'Neve Eitan','נחל עז':'Nahal Oz','עין חרוד (אחוד)':'Ein Harod (Ihud)','עין חרוד (מאוחד)':'Ein Harod (Meuhad)','תמורים':'Timorim'});
+Object.assign(enName,{'אילת השחר':'Ayelet HaShahar','אל-עזי':'Al-Azi','אלמות':'Alumot','בטחה':'Bitha','דברת':'Daverat','כנרת':'Kinneret','מולדת בני ברית':'Moledet','מזרע':'Mizra','מסלות':'Mesilot','מעלה גלבע':"Ma'ale Gilboa",'מרחביה (קבוץ)':'Merhavia (kibbutz)','נגה':'Noga','נוה איתן':'Neve Eitan','נחל עז':'Nahal Oz','עין חרוד (אחוד)':'Ein Harod (Ihud)','עין חרוד (מאוחד)':'Ein Harod (Meuhad)','תמורים':'Timorim','בית השיטה':'Bet HaShitta'});
 
 const F=(p,k)=>{const v=p['AGRO_csv_'+k];return v==null||v==='(חסר)'||v===''?null:v;};
 const list=v=>v?String(v).split(',').map(s=>s.trim()).filter(Boolean):[];

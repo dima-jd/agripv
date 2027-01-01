@@ -43,7 +43,7 @@ const addedSet=new Set((plans.amendments||[]).flatMap(a=>a.added||[]).filter(n=>
 const instEn={'צפון':'Northern District committee','דרום':'Southern District committee','חיפה':'Haifa District committee','ירושלים':'Jerusalem District committee','מרכז':'Central District committee','מטה':'Planning Administration headquarters'};
 const fullAmend=(plans.amendments||[]).filter(a=>!a.completed);
 const regAt=fullAmend.at(-1)?.registerReadAt?.slice(0,10)||plans.retrievedAt?.slice(0,10);
-const readAtBy={};for(const a of plans.amendments||[])for(const n of a.completed||[])readAtBy[n]=a.registerReadAt.slice(0,10);
+const readAtBy={};for(const a of plans.amendments||[])for(const n of [...(a.completed||[]),...(a.changed||[]),...(a.added||[])]){const d=a.registerReadAt.slice(0,10);if(readAtBy[n]&&readAtBy[n]>d)continue;if(a.completed?.includes(n)||readAtBy[n])readAtBy[n]=d;}
 const lastRead=[regAt,...Object.values(readAtBy)].sort().at(-1);
 const readOf=r=>readAtBy[r.planNumber]||regAt;
 const spatialBy=Object.fromEntries(spatial.records.map(r=>[r.officialPlanId,r]));
